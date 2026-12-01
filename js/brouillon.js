@@ -326,6 +326,8 @@ function rteClean(html){
         parent.appendChild(at);continue;
       }
       if(/^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|EMBED|IMG|SVG|VIDEO|AUDIO|CANVAS|INPUT|BUTTON|SELECT|TEXTAREA|META|LINK|HEAD|TITLE)$/.test(tag))continue;
+      // lien (1er déc.) : seulement une adresse web, mail ou téléphone ; le texte garde ses mises en forme
+      if(tag==="A"){var lu=lnSafe(c.getAttribute("href"));if(lu&&c.textContent){var la=document.createElement("a");la.className="nlink";la.setAttribute("href",lu);parent.appendChild(la);add(la,c);continue;}}
       var target=parent,td=stVal(c,"text-decoration-line")||stVal(c,"text-decoration"),fw=stVal(c,"font-weight"),fs=stVal(c,"font-style");
       if(rteBlock(c)){var dv=document.createElement("div");parent.appendChild(dv);target=dv;}
       var f=[];
@@ -524,7 +526,10 @@ function fmtBar(){
     '<input type="file" id="att-any" multiple hidden tabindex="-1">'+
     '<div class="ne-aa" id="ne-aa" hidden role="group" aria-label="Mise en forme du texte">'+
       '<div class="aa-row">'+[["bold","Gras","⌘B"],["italic","Italique","⌘I"],["underline","Souligné","⌘U"],["strikeThrough","Barré","⌘⇧X"]].map(function(x){
-        return '<button type="button" class="fb" data-act="fmt" data-v="'+x[0]+'" aria-pressed="false" aria-label="'+x[1]+'" title="'+x[1]+' ('+kbd(x[2])+')">'+RTE_ICON[x[0]]+'<kbd>'+kbd(x[2])+'</kbd></button>';}).join("")+'</div>'+
+        return '<button type="button" class="fb" data-act="fmt" data-v="'+x[0]+'" aria-pressed="false" aria-label="'+x[1]+'" title="'+x[1]+' ('+kbd(x[2])+')">'+RTE_ICON[x[0]]+'<kbd>'+kbd(x[2])+'</kbd></button>';}).join("")+
+        '<button type="button" class="fb" data-act="ln" aria-pressed="false" aria-label="Lien" title="Lien ('+kbd("⌘K")+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><kbd>'+kbd("⌘K")+'</kbd></button></div>'+
+      '<form class="aa-row lnrow" id="ln-row" hidden novalidate action="#"><input id="ln-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle l\'adresse du lien" aria-label="Adresse du lien">'+
+        '<button type="submit" class="lnok" data-act="ln-ok">OK</button><button type="button" class="lndel" data-act="ln-del" hidden>Retirer</button></form>'+
       '<div class="aa-row hlrow" id="hl-pop">'+HL.map(function(h){return '<button type="button" class="hlc hl-'+h[0]+'" data-act="hl" data-v="'+h[0]+'" aria-label="Surligner en '+h[2].toLowerCase()+'" title="'+h[2]+'"></button>';}).join("")+
         '<span class="hlk"><kbd>'+kbd("⌘⇧H")+'</kbd></span><button type="button" class="hlc none" data-act="hl" data-v="" aria-label="Enlever le surlignage" title="Sans surlignage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '</div></div>';
@@ -538,7 +543,9 @@ document.addEventListener("paste",function(ev){
   if(!fs.length&&cd.items)Array.prototype.forEach.call(cd.items,function(it){if(it.kind==="file"){var f=it.getAsFile();if(f)fs.push(f);}});
   if(fs.length){ev.preventDefault();var s=window.getSelection();if(s.rangeCount)phRange=s.getRangeAt(0).cloneRange();phAdd(fs,"img");return;}
   var t=cd.getData("text/plain");if(t==null)return;
-  ev.preventDefault();document.execCommand("insertText",false,t);
+  ev.preventDefault();
+  if(lnPaste(t))return;   // une adresse : devient un lien
+  document.execCommand("insertText",false,t);
 });
 // glisser des photos ou des fichiers dans la note (ordinateur)
 document.addEventListener("dragover",function(ev){
@@ -562,6 +569,7 @@ document.addEventListener("keydown",function(ev){
   if(!ev.shiftKey&&(k==="b"||k==="i"||k==="u")){ev.preventDefault();rteCmd(k==="b"?"bold":k==="i"?"italic":"underline");return;}
   if(ev.shiftKey&&k==="x"){ev.preventDefault();rteCmd("strikeThrough");return;}
   if(ev.shiftKey&&k==="h"){ev.preventDefault();rteHl(rteHlAt()?"":"y");}
+  if(!ev.shiftKey&&k==="k"){ev.preventDefault();lnOpen();}
 });
 
 /* ---------- « Faire le tri » (ordinateur, 25 nov.) : remplace la corbeille au survol, trop facile à toucher par erreur ---------- */
@@ -789,9 +797,27 @@ function phInsert(node){
   rteSave(body);phHydrate(body);
   try{wrap.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
 }
+/* 1er déc. : sur Mac, une photo choisie dans « Photos » du sélecteur est d'abord copiée par macOS dans un dossier
+   temporaire (« uuid=… ») : Chrome peut la trouver encore illisible (NotReadableError). On lit tout de suite son
+   contenu, en réessayant quelques fois, et on travaille sur cette copie en mémoire. */
+function phRead(f,n){
+  n=n||0;
+  return f.arrayBuffer().then(function(buf){
+    if(!buf.byteLength&&n<4)throw {name:"Vide"};
+    return new File([buf],f.name||"photo",{type:f.type||"",lastModified:f.lastModified||Date.now()});
+  }).catch(function(e){
+    if(n>=4)throw e;
+    return new Promise(function(ok){setTimeout(ok,[300,800,1500,3000][n]);}).then(function(){return phRead(f,n+1);});
+  });
+}
 function phAdd(files,kind){
   files=Array.prototype.slice.call(files||[]);if(!files.length)return;
-  files.reduce(function(p,f){return p.then(function(){
+  files.reduce(function(p,f0){return p.then(function(){return phRead(f0).catch(function(e){
+    logErr("photos lecture",e&&(e.name+" "+e.message)||e);
+    showToast("Chrome n'a pas pu lire « "+shortT(f0.name)+" ». Enregistre-la d'abord sur le Bureau, puis ajoute-la depuis là",true);
+    return null;
+  });}).then(function(f){
+    if(!f)return;
     var isImg=phIsImg(f)&&kind!=="file";
     return (isImg?phPhoto(f):Promise.resolve(f)).then(function(b){
       // photo illisible : gardée comme fichier joint plutôt qu'une image vide

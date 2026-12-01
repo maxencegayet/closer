@@ -217,6 +217,9 @@ document.addEventListener("click",function(ev){
   if(act==="fmt"){rteCmd(b.dataset.v);return;}
   if(act==="aa"){aaOpen=!aaOpen;if(!aaOpen||document.activeElement!==$("ne-body"))rteFocus();rteMode();rteState();return;}
   if(act==="hl"){rteHl(b.dataset.v);return;}
+  if(act==="ln"){lnOpen();return;}
+  if(act==="ln-ok"){lnApply();return;}
+  if(act==="ln-del"){lnRemove();return;}
   if(act==="att-pick"){var pi=$("att-"+b.dataset.v);if(pi){aaOpen=false;rteMode();pi.value="";pi.click();}return;}
   if(act==="aa-close"){aaOpen=false;rteMode();return;}
   if(act==="ntri"){state.ntri=state.ntri?null:{};render();return;}
@@ -364,7 +367,7 @@ document.addEventListener("keydown",function(ev){
   if(ev.key==="Escape"&&!sheet&&state.noteOpen)closeNote();
 });
 // garder le curseur dans la note quand on touche la barre d'outils
-document.addEventListener("pointerdown",function(ev){if(ev.target.closest&&ev.target.closest(".ne-tools"))ev.preventDefault();});
+document.addEventListener("pointerdown",function(ev){if(ev.target.closest&&ev.target.closest(".ne-tools")&&ev.target.tagName!=="INPUT")ev.preventDefault();});   // le champ du lien doit pouvoir prendre le focus
 
 /* ---------- « Ranger à la main » : glisser la poignée, ou flèches haut et bas au clavier ---------- */
 // lignes déplaçables avec celle-ci : tout le groupe, ou seulement le même jour quand on trie par date

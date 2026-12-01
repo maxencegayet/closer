@@ -30,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["1 déc.","Brouillon : ajoute des liens. Colle une adresse (sur un mot sélectionné, il devient le lien), tape-la puis une espace, ou utilise « Lien » dans « Aa » (⌘K sur Mac). Toucher un lien l'ouvre dans ton navigateur. Sur Mac, les photos choisies depuis « Photos » dans le sélecteur s'ajoutent mieux."],
   ["1 déc.","Brouillon : les photos d'iPhone (format HEIC) s'ajoutent maintenant depuis le Mac. Nouveau : choisis la taille d'une photo dans la note (Petite, Moyenne, Grande ou Pleine largeur en la touchant ; sur ordinateur, tire aussi la poignée à sa droite)."],
   ["1 déc.","Correction sur ordinateur (Chrome, appli installée) : activer les notifications ne s'arrête plus sur « no active Service Worker »."],
   ["28 nov.","Brouillon : toucher une couleur de surlignage déjà active l'enlève, « × » enlève aussi le surlignage d'un bout de passage, et la couleur choisie s'affiche active même avant de taper."],

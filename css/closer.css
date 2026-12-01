@@ -833,3 +833,15 @@ body.phresizing,body.phresizing *{cursor:ew-resize!important;user-select:none!im
 .pvsize button[aria-pressed="true"]{background:#fff;color:#141414}
 .pvsize+.pvbar{margin-top:12px}
 .phview:has(.pvsize) img{max-height:calc(100% - 140px)}
+
+/* 1er déc. : liens dans la note */
+.ne-body a.nlink{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;word-break:break-word}
+.ne-body a.nlink:hover{text-decoration-color:var(--ink)}
+.ne-tools .fb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.lnrow{align-items:center;margin:0}
+.lnrow[hidden]{display:none}
+.lnrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.lnrow input:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.ne-tools .lnok,.ne-tools .lndel{flex:none;height:40px;padding:0 14px;border-radius:12px;font-weight:600;font-size:15px}
+.ne-tools .lnok{background:var(--solid);color:var(--on-solid,var(--surface))}
+.ne-tools .lndel{background:var(--bg);color:var(--late)}
