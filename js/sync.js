@@ -231,17 +231,43 @@ async function pushSave(sub){
   if(r.error)throw r.error;
   try{localStorage.setItem(PUSH_KEY,j.endpoint);}catch(e){}
 }
+// Service worker actif pour l'abonnement. Chrome (Mac, PC) refuse subscribe() quand l'enregistrement n'a plus
+// de service worker actif (mise à jour en cours, données du site effacées, enregistrement perdu) :
+// on le réenregistre si besoin et on attend qu'il soit activé.
+async function pushReg(force){
+  var sw=navigator.serviceWorker, reg=force?null:await sw.getRegistration();
+  if(!reg||!reg.active&&!reg.installing&&!reg.waiting)reg=await sw.register("sw.js");
+  if(!reg.active){
+    var w=reg.installing||reg.waiting;
+    if(w)await new Promise(function(ok){
+      var t=setTimeout(ok,10000);
+      function f(){if(w.state==="activated"||w.state==="redundant"){clearTimeout(t);w.removeEventListener("statechange",f);ok();}}
+      w.addEventListener("statechange",f);f();
+    });
+  }
+  return reg.active?reg:await sw.ready;
+}
+async function pushSubscribe(pk){
+  var reg=await pushReg(), sub=await reg.pushManager.getSubscription();
+  if(sub)return sub;
+  var opt={userVisibleOnly:true,applicationServerKey:b64uBytes(pk)};
+  try{return await reg.pushManager.subscribe(opt);}
+  catch(e){
+    // « no active Service Worker » : on réenregistre et on réessaie une fois
+    if(!/service worker/i.test(String(e&&e.message||e)))throw e;
+    reg=await pushReg(true);
+    return await reg.pushManager.subscribe(opt);
+  }
+}
 // Doit être appelé directement par le toucher (sinon l'iPhone refuse de demander l'autorisation)
 function pushEnable(){
   if(!pushOk())return;
   if(!SU||!SB){showToast("Connecte-toi d'abord pour recevoir des rappels.",true);return;}
   if(pushBusy)return;pushBusy=true;
   Promise.resolve(Notification.requestPermission()).then(async function(perm){
-    if(perm!=="granted"){showToast("Notifications refusées : autorise Closer dans les réglages du téléphone.",true);return;}
-    var reg=await navigator.serviceWorker.ready;
+    if(perm!=="granted"){showToast("Notifications refusées : autorise Closer dans les réglages "+(isIOS()?"du téléphone.":"du navigateur."),true);return;}
     var pk=await pushPublicKey();if(!pk)throw new Error("service de notifications pas encore prêt");
-    var sub=await reg.pushManager.getSubscription();
-    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(pk)});
+    var sub=await pushSubscribe(pk);
     await pushSave(sub);
     showToast("Notifications activées",true);
   }).catch(function(e){logErr("notifications",e);showToast("Impossible d'activer les notifications ("+((e&&e.message)||e)+").",true);})

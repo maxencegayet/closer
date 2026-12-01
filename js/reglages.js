@@ -30,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["1 déc.","Correction sur ordinateur (Chrome, appli installée) : activer les notifications ne s'arrête plus sur « no active Service Worker »."],
   ["28 nov.","Brouillon : toucher une couleur de surlignage déjà active l'enlève, « × » enlève aussi le surlignage d'un bout de passage, et la couleur choisie s'affiche active même avant de taper."],
   ["27 nov.","L'onglet Objectifs devient « Progrès » : le bilan de ta semaine en tête, puis tes objectifs et tes habitudes. Réglages plus courts, avec « Une remarque ? » pour m'écrire en deux secondes. Fiche d'ajout allégée : « Rappel » et « Répéter » sont sous « Plus d'options » tant que tu ne t'en sers pas."],
   ["26 nov.","Nouveau : Réglages › Mes données › Récemment supprimés. Ce que tu supprimes y reste 30 jours, même depuis un autre appareil ; « Remettre » le replace où il était. Sur le Jour, le compteur des habitudes compte aussi celles de la semaine."],
@@ -162,7 +163,7 @@ function acHTML(){
   var perm=("Notification" in window)?Notification.permission:"", rows="";
   rows+=sRow("set-cats","tag","Catégories de tâches",{val:cats().length});
   rows+=sRow("set-folders","folder","Dossiers du Brouillon",{val:nFolders().length});
-  if(badgeOk())rows+=perm==="denied"?sRow("set-badge","badge","Pastille sur l'icône",{sub:"Refusée : réactive les notifications de Closer dans les réglages du téléphone",noChev:true}):sRow("set-badge","badge","Pastille sur l'icône",{sub:"Le nombre de choses restantes sur l'icône",sw:perm==="granted"&&!badgeOff()});
+  if(badgeOk())rows+=perm==="denied"?sRow("set-badge","badge","Pastille sur l'icône",{sub:"Refusée : réactive les notifications de Closer dans les réglages "+(isIOS()?"du téléphone":"du navigateur"),noChev:true}):sRow("set-badge","badge","Pastille sur l'icône",{sub:"Le nombre de choses restantes sur l'icône",sw:perm==="granted"&&!badgeOff()});
   var th=themeChoice();
   rows+='<div class="srow segrow">'+sIcon("theme")+'<span class="sl">Apparence</span><span class="segc" role="radiogroup" aria-label="Apparence">'+
     [["light","Clair"],["dark","Sombre"],["auto","Auto"]].map(function(o){return '<button type="button" role="radio" aria-checked="'+(th===o[0])+'" data-act="set-theme" data-v="'+o[0]+'"'+(o[0]==="auto"?' aria-label="Auto, comme le téléphone"':"")+'>'+o[1]+'</button>';}).join("")+'</span></div>';
@@ -177,7 +178,7 @@ function acHTML(){
     var nr="", note="";
     if(!pushOk())nr=sRow("set-a2hs","bell","Rappels et récaps",{sub:isIOS()?"Ajoute d'abord Closer à l'écran d'accueil (iOS 16.4 ou plus)":"Ce navigateur ne reçoit pas les notifications",noChev:true});
     else if(!SU)nr=sRow("ac-open","bell","Rappels et récaps",{sub:"Connecte-toi pour les activer",noChev:true});
-    else if(perm==="denied")nr=sRow("set-push","bell","Rappels et récaps",{sub:"Refusées : autorise Closer dans Réglages › Notifications du téléphone",noChev:true});
+    else if(perm==="denied")nr=sRow("set-push","bell","Rappels et récaps",{sub:isIOS()?"Refusées : autorise Closer dans Réglages › Notifications du téléphone":"Refusées : autorise Closer dans les réglages du navigateur (icône à gauche de l'adresse)",noChev:true});
     else{
       var on=pushOn();
       nr=sRow("set-push","bell","Rappels et récaps",{sub:on?"Activés sur cet appareil":"Une notification à l'heure de tes tâches",sw:on});
