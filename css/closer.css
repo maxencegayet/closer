@@ -845,3 +845,12 @@ body.phresizing,body.phresizing *{cursor:ew-resize!important;user-select:none!im
 .ne-tools .lnok,.ne-tools .lndel{flex:none;height:40px;padding:0 14px;border-radius:12px;font-weight:600;font-size:15px}
 .ne-tools .lnok{background:var(--solid);color:var(--on-solid,var(--surface))}
 .ne-tools .lndel{background:var(--bg);color:var(--late)}
+
+/* 1er déc. : plein écran — zoom sur la photo seule, tailles cachées sous « Taille » */
+.phview{touch-action:none;overscroll-behavior:contain}
+.pvimg{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.pvimg img{max-width:100%;max-height:100%;transform-origin:center center;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.pvimg img.pzanim{transition:transform 180ms ease}
+.phview .pvsize[hidden]{display:none}
+.phview:has(.pvsize) img{max-height:100%}
+.pvbar button[aria-expanded="true"]{background:#fff;color:#141414}

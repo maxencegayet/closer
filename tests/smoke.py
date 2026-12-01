@@ -673,6 +673,9 @@ with sync_playwright() as p:
     check('photo illisible : ajoutée comme fichier, pas une image vide', len(pg.query_selector_all('#ne-body img.nimg')) == 1 and 'scan.tiff' in pg.inner_text('#ne-body'))
     pg.click('#ne-body img.nimg'); pg.wait_for_timeout(250)
     check('plein écran : choix de la taille, « Pleine largeur » active', pg.get_attribute('#ph-view [data-act="pv-size"][data-v="0"]', 'aria-pressed') == 'true')
+    check('plein écran : tailles cachées tant qu\'on ne touche pas « Taille »', pg.is_hidden('#pv-size'))
+    pg.click('#ph-view [data-act="pv-sizes"]'); pg.wait_for_timeout(100)
+    check('« Taille » montre les tailles', pg.is_visible('#pv-size'))
     pg.click('#ph-view [data-act="pv-size"][data-v="50"]'); pg.wait_for_timeout(300)
     bw = pg.evaluate("document.getElementById('ne-body').clientWidth"); iw = pg.query_selector('#ne-body img.nimg').bounding_box()['width']
     check('« Moyenne » : la photo prend la moitié de la largeur, enregistré dans la note', abs(iw - bw / 2) < 3 and 'data-w="50"' in pg.evaluate("state.items.get(state.noteOpen).html"), (iw, bw))
@@ -723,6 +726,22 @@ with sync_playwright() as p:
     pg.click('#ne-tools [data-act="aa"]'); pg.wait_for_timeout(100)
     check('bouton « Lien » dans le panneau « Aa »', pg.is_visible('#ne-aa [data-act="ln"]'))
     check('liens : aucune erreur', not errs, errs)
+    c.close()
+
+    # 1er déc. : sur iPhone, pincer la photo en plein écran zoome la photo seule, pas toute la page
+    c, pg, errs = device(cfg=False)
+    pg.goto(URL + '#brouillon'); pg.wait_for_timeout(400)
+    pg.click('#fab'); pg.wait_for_timeout(300); pg.keyboard.type('Zoom'); pg.keyboard.press('Enter')
+    pg.set_input_files('#att-any', files=[{'name': 'z.png', 'mimeType': 'image/png', 'buffer': __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDKgCxADAH1RA/1o3lYcAAAAAElFTkSuQmCC')}]); pg.wait_for_timeout(800)
+    pg.tap('#ne-body img.nimg'); pg.wait_for_timeout(300)
+    cdp = c.new_cdp_session(pg)
+    bb = pg.query_selector('#ph-view .pvimg img').bounding_box(); cx = bb['x'] + bb['width'] / 2; cy = bb['y'] + bb['height'] / 2
+    T = lambda ty, pts: cdp.send('Input.dispatchTouchEvent', {'type': ty, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
+    T('touchStart', [(cx - 30, cy), (cx + 30, cy)])
+    for k in range(1, 9): T('touchMove', [(cx - 30 - k * 8, cy), (cx + 30 + k * 8, cy)]); pg.wait_for_timeout(16)
+    T('touchEnd', []); pg.wait_for_timeout(300)
+    check('pincer la photo : la photo s\'agrandit, la page reste à sa taille', 'scale(' in pg.evaluate("document.querySelector('#ph-view .pvimg img').style.transform") and pg.evaluate('visualViewport.scale') == 1)
+    check('zoom photo : aucune erreur', not errs, errs)
     c.close()
 
     # 7 quater ter. Brouillon sur ordinateur : « Faire le tri » (cocher puis supprimer, avec « Annuler ») ; plus de corbeille au survol

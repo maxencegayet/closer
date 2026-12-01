@@ -849,48 +849,6 @@ function phWait(im){
 function phW(v){v=Math.round((+v||0)/5)*5;return v>=15&&v<100?v:0;}
 function phSetW(im,w){w=phW(w);if(w)im.setAttribute("data-w",String(w));else im.removeAttribute("data-w");}
 var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine largeur"]];
-// poignée de redimensionnement (souris) : au bord droit de la photo survolée
-var phGrip=null,phGripIm=null,phDrag=null;
-function phGripHide(){if(phGrip&&!phDrag){phGrip.hidden=true;phGripIm=null;}}
-function phGripAt(im){
-  if(!phGrip){
-    phGrip=document.createElement("div");phGrip.id="ph-grip";phGrip.className="phgrip";phGrip.hidden=true;
-    phGrip.setAttribute("role","slider");phGrip.setAttribute("aria-label","Taille de la photo");phGrip.title="Glisser pour changer la taille";
-    document.body.appendChild(phGrip);
-  }
-  var r=im.getBoundingClientRect();if(!r.width){phGripHide();return;}
-  phGripIm=im;phGrip.hidden=false;
-  phGrip.style.setProperty("--gx",Math.round(r.right-14)+"px");phGrip.style.setProperty("--gy",Math.round(r.top+r.height/2-24)+"px");
-}
-if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
-  document.addEventListener("mousemove",function(ev){
-    if(phDrag)return;
-    var im=ev.target.closest&&ev.target.closest("#ne-body img.nimg[src]");
-    if(im){phGripAt(im);return;}
-    if(ev.target!==phGrip)phGripHide();
-  },{passive:true});
-  window.addEventListener("scroll",phGripHide,true);
-  document.addEventListener("pointerdown",function(ev){
-    if(ev.target!==phGrip||!phGripIm)return;
-    ev.preventDefault();ev.stopPropagation();
-    var b=$("ne-body");if(!b)return;
-    phDrag={im:phGripIm,left:phGripIm.getBoundingClientRect().left,full:b.clientWidth,id:ev.pointerId};
-    try{phGrip.setPointerCapture(ev.pointerId);}catch(e){}
-    document.body.classList.add("phresizing");
-  });
-  document.addEventListener("pointermove",function(ev){
-    if(!phDrag)return;
-    var pc=(ev.clientX-phDrag.left)/phDrag.full*100;
-    phSetW(phDrag.im,pc>=97?0:Math.max(15,pc));
-    phGripAt(phDrag.im);
-  });
-  var phDragEnd=function(){
-    if(!phDrag)return;
-    var b=$("ne-body");phDrag=null;document.body.classList.remove("phresizing");
-    if(b)rteSave(b);
-  };
-  document.addEventListener("pointerup",phDragEnd);document.addEventListener("pointercancel",phDragEnd);
-}
 // toucher une photo : plein écran, avec Supprimer et Enregistrer
 var phFiles={};
 function phView(im){
@@ -898,13 +856,15 @@ function phView(im){
   var b=$("ne-body");if(b)b.blur();
   var v=document.createElement("div");v.id="ph-view";v.className="phview";v.setAttribute("role","dialog");v.setAttribute("aria-label","Photo");
   var cw=phW(im.getAttribute("data-w"));
-  v.innerHTML='<img alt="" src="'+u+'"><div class="pvsize" role="group" aria-label="Taille dans la note">'+
+  // 1er déc. (Maxence) : les tailles restent cachées derrière « Taille »
+  v.innerHTML='<div class="pvimg"><img alt="" src="'+u+'"></div><div class="pvsize" id="pv-size" role="group" aria-label="Taille dans la note" hidden>'+
     PH_SIZES.map(function(x){return '<button type="button" data-act="pv-size" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cw)+'">'+x[1]+'</button>';}).join("")+
     '</div><div class="pvbar">'+
     '<button type="button" data-act="pv-close">Fermer</button>'+
+    '<button type="button" data-act="pv-sizes" aria-expanded="false" aria-controls="pv-size">Taille</button>'+
     (navigator.canShare?'<button type="button" data-act="pv-share">Enregistrer</button>':'')+
     '<button type="button" class="del" data-act="pv-del">Supprimer</button></div>';
-  v._img=im;document.body.appendChild(v);
+  v._img=im;document.body.appendChild(v);if(typeof pzInit==="function")pzInit(v);
   requestAnimationFrame(function(){v.classList.add("open");});
 }
 function phViewClose(){var v=$("ph-view");if(!v)return;v.classList.remove("open");setTimeout(function(){v.remove();},180);}
@@ -914,6 +874,7 @@ document.addEventListener("click",function(ev){
   var a=ev.target.closest&&ev.target.closest("[data-act]");if(!a)return;
   var act=a.dataset.act,v=$("ph-view");
   if(act==="pv-close"){phViewClose();}
+  else if(act==="pv-sizes"&&v){var ps=$("pv-size"),op=ps.hidden;ps.hidden=!op;a.setAttribute("aria-expanded",String(op));}
   else if(act==="pv-size"&&v){
     var bs=$("ne-body");phSetW(v._img,+a.dataset.v);if(bs)rteSave(bs);phViewClose();
   }
