@@ -321,7 +321,7 @@ function rteClean(html){
       // photo ou fichier joint : seulement son identifiant (le contenu est rangé à part, voir « pièces jointes »)
       if((tag==="IMG"||(tag==="A"&&c.classList.contains("natt")))&&/^[a-z0-9]{6,40}$/i.test(c.getAttribute("data-p")||"")){
         var at=document.createElement(tag==="IMG"?"img":"a");at.setAttribute("data-p",c.getAttribute("data-p"));
-        if(tag==="IMG"){at.className="nimg";at.setAttribute("alt","");}
+        if(tag==="IMG"){at.className="nimg";at.setAttribute("alt","");var pw=phW(c.getAttribute("data-w"));if(pw)at.setAttribute("data-w",String(pw));}
         else{at.className="natt";at.setAttribute("data-n",String(c.getAttribute("data-n")||"Fichier").slice(0,120));at.setAttribute("data-s",String(+c.getAttribute("data-s")||0));at.setAttribute("contenteditable","false");at.textContent=at.getAttribute("data-n");}
         parent.appendChild(at);continue;
       }
@@ -746,8 +746,32 @@ function phShrink(file){
       var cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
       cv.toBlob(function(b){ok(b||file);},"image/jpeg",0.82);
     };
-    im.onerror=function(){URL.revokeObjectURL(u);ok(file);};
+    im.onerror=function(){URL.revokeObjectURL(u);ok(null);};   // image que le navigateur ne sait pas lire
     im.src=u;
+  });
+}
+/* 1er déc. : photos HEIC (format des iPhone) ajoutées depuis le Mac. Chrome ne sait pas les lire : l'image restait vide.
+   Elles sont converties en JPEG sur l'appareil (bibliothèque heic-to, chargée seulement à ce moment-là). */
+var PH_IMG_EXT=/\.(jpe?g|png|gif|webp|avif|heic|heif|bmp|tiff?)$/i;
+function phIsImg(f){return /^image\//.test(f.type||"")||(!f.type&&PH_IMG_EXT.test(f.name||""));}
+function phIsHeic(f){
+  if(/^image\/hei[cf]/i.test(f.type||"")||/\.hei[cf]$/i.test(f.name||""))return Promise.resolve(true);
+  return f.slice(4,12).arrayBuffer().then(function(b){return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(String.fromCharCode.apply(null,new Uint8Array(b)));}).catch(function(){return false;});
+}
+var phHeicLib=null;
+function phHeic(f){
+  if(!phHeicLib)phHeicLib=import(new URL("vendor/heic-to-1.6.7.js",document.baseURI).href).catch(function(e){phHeicLib=null;throw e;});
+  return phHeicLib.then(function(m){return m.heicTo({blob:f,type:"image/jpeg",quality:0.9});});
+}
+// photo prête à ranger : JPEG réduit, ou null si elle ne peut pas être lue
+function phPhoto(f){
+  return phShrink(f).then(function(b){
+    if(b)return b;
+    return phIsHeic(f).then(function(h){
+      if(!h)return null;
+      showToast("Conversion de la photo HEIC…");
+      return phHeic(f).then(phShrink).catch(function(e){logErr("photos heic",e&&(e.name+" "+e.message)||e);return null;});
+    });
   });
 }
 function phInsert(node){
@@ -768,9 +792,11 @@ function phInsert(node){
 function phAdd(files,kind){
   files=Array.prototype.slice.call(files||[]);if(!files.length)return;
   files.reduce(function(p,f){return p.then(function(){
-    var isImg=/^image\//.test(f.type)&&kind!=="file";
-    if(!isImg&&f.size>PH_MAX){showToast("« "+shortT(f.name)+" » dépasse 20 Mo",true);return;}
-    return (isImg?phShrink(f):Promise.resolve(f)).then(function(b){
+    var isImg=phIsImg(f)&&kind!=="file";
+    return (isImg?phPhoto(f):Promise.resolve(f)).then(function(b){
+      // photo illisible : gardée comme fichier joint plutôt qu'une image vide
+      if(!b){isImg=false;b=f;showToast("« "+shortT(f.name)+" » ajoutée comme fichier : ce format de photo ne s'affiche pas ici",true);}
+      if(!isImg&&f.size>PH_MAX){showToast("« "+shortT(f.name)+" » dépasse 20 Mo",true);return;}
       var id=newId(),type=isImg?"image/jpeg":(f.type||"application/octet-stream");
       return phPut(id,{blob:b,type:type,name:f.name}).then(function(){
         var q=phQ();q.push(id);phQset(q);
@@ -792,13 +818,63 @@ function phWait(im){
   var w=im.parentNode;if(!w||w.id==="ne-body")return;
   w.setAttribute("data-wait",SU?"Photo pas encore arrivée : elle s'affichera dès qu'elle aura été envoyée depuis l'autre appareil.":"Photo enregistrée sur un autre appareil. Connecte-toi pour la voir ici.");
 }
+/* 1er déc. : taille d'une photo dans la note (data-w = largeur en % de la note, par pas de 5 ; sans = toute la largeur).
+   Au choix dans le plein écran (Petite, Moyenne, Grande, Pleine largeur) ou, sur ordinateur, en tirant la poignée. */
+function phW(v){v=Math.round((+v||0)/5)*5;return v>=15&&v<100?v:0;}
+function phSetW(im,w){w=phW(w);if(w)im.setAttribute("data-w",String(w));else im.removeAttribute("data-w");}
+var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine largeur"]];
+// poignée de redimensionnement (souris) : au bord droit de la photo survolée
+var phGrip=null,phGripIm=null,phDrag=null;
+function phGripHide(){if(phGrip&&!phDrag){phGrip.hidden=true;phGripIm=null;}}
+function phGripAt(im){
+  if(!phGrip){
+    phGrip=document.createElement("div");phGrip.id="ph-grip";phGrip.className="phgrip";phGrip.hidden=true;
+    phGrip.setAttribute("role","slider");phGrip.setAttribute("aria-label","Taille de la photo");phGrip.title="Glisser pour changer la taille";
+    document.body.appendChild(phGrip);
+  }
+  var r=im.getBoundingClientRect();if(!r.width){phGripHide();return;}
+  phGripIm=im;phGrip.hidden=false;
+  phGrip.style.setProperty("--gx",Math.round(r.right-14)+"px");phGrip.style.setProperty("--gy",Math.round(r.top+r.height/2-24)+"px");
+}
+if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.addEventListener("mousemove",function(ev){
+    if(phDrag)return;
+    var im=ev.target.closest&&ev.target.closest("#ne-body img.nimg[src]");
+    if(im){phGripAt(im);return;}
+    if(ev.target!==phGrip)phGripHide();
+  },{passive:true});
+  window.addEventListener("scroll",phGripHide,true);
+  document.addEventListener("pointerdown",function(ev){
+    if(ev.target!==phGrip||!phGripIm)return;
+    ev.preventDefault();ev.stopPropagation();
+    var b=$("ne-body");if(!b)return;
+    phDrag={im:phGripIm,left:phGripIm.getBoundingClientRect().left,full:b.clientWidth,id:ev.pointerId};
+    try{phGrip.setPointerCapture(ev.pointerId);}catch(e){}
+    document.body.classList.add("phresizing");
+  });
+  document.addEventListener("pointermove",function(ev){
+    if(!phDrag)return;
+    var pc=(ev.clientX-phDrag.left)/phDrag.full*100;
+    phSetW(phDrag.im,pc>=97?0:Math.max(15,pc));
+    phGripAt(phDrag.im);
+  });
+  var phDragEnd=function(){
+    if(!phDrag)return;
+    var b=$("ne-body");phDrag=null;document.body.classList.remove("phresizing");
+    if(b)rteSave(b);
+  };
+  document.addEventListener("pointerup",phDragEnd);document.addEventListener("pointercancel",phDragEnd);
+}
 // toucher une photo : plein écran, avec Supprimer et Enregistrer
 var phFiles={};
 function phView(im){
   var u=im.getAttribute("src");if(!u)return;
   var b=$("ne-body");if(b)b.blur();
   var v=document.createElement("div");v.id="ph-view";v.className="phview";v.setAttribute("role","dialog");v.setAttribute("aria-label","Photo");
-  v.innerHTML='<img alt="" src="'+u+'"><div class="pvbar">'+
+  var cw=phW(im.getAttribute("data-w"));
+  v.innerHTML='<img alt="" src="'+u+'"><div class="pvsize" role="group" aria-label="Taille dans la note">'+
+    PH_SIZES.map(function(x){return '<button type="button" data-act="pv-size" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cw)+'">'+x[1]+'</button>';}).join("")+
+    '</div><div class="pvbar">'+
     '<button type="button" data-act="pv-close">Fermer</button>'+
     (navigator.canShare?'<button type="button" data-act="pv-share">Enregistrer</button>':'')+
     '<button type="button" class="del" data-act="pv-del">Supprimer</button></div>';
@@ -812,6 +888,9 @@ document.addEventListener("click",function(ev){
   var a=ev.target.closest&&ev.target.closest("[data-act]");if(!a)return;
   var act=a.dataset.act,v=$("ph-view");
   if(act==="pv-close"){phViewClose();}
+  else if(act==="pv-size"&&v){
+    var bs=$("ne-body");phSetW(v._img,+a.dataset.v);if(bs)rteSave(bs);phViewClose();
+  }
   else if(act==="pv-del"&&v){
     var im2=v._img,w=im2&&im2.parentNode,b=$("ne-body");
     if(w&&w!==b&&w.childNodes.length===1)w.remove();else if(im2)im2.remove();

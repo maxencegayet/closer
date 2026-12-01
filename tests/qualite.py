@@ -65,7 +65,10 @@ for f in [os.path.join(RACINE, 'index.html'), os.path.join(RACINE, 'sw.js')] + g
     for m in re.findall(r'(?:import\(\s*["\']|<script[^>]+src=["\']|<link(?![^>]*rel=["\']canonical)[^>]+href=["\']|@import\s+(?:url\()?["\']?)(https?:)?//', t):
         externes.append(os.path.relpath(f, RACINE))
 check('aucun code chargé depuis un site externe', not externes, sorted(set(externes)))
-VENDOR = {'vendor/supabase-js-2.119.2.js': 'f0032fdd21d775baf7f55b9bd76bb3cc12905188c4d594a413badaae94e86614'}
+VENDOR = {'vendor/supabase-js-2.119.2.js': 'f0032fdd21d775baf7f55b9bd76bb3cc12905188c4d594a413badaae94e86614',
+          # lecture des photos HEIC dans Chrome (npm heic-to 1.6.7, version « csp » sans eval ni WebAssembly, LGPL)
+          'vendor/heic-to-1.6.7.js': 'e0a515585872c319c601c33551925c9d5fee31746caf0311291ed7e6364c592c',
+          'vendor/heic-to-LICENCE.txt': 'dbd7222d8026e5d6ca6991d1e6a205de927f300840433c2e90a60644a9980c75'}
 import hashlib
 abime = [f for f, h in VENDOR.items() if not os.path.exists(os.path.join(RACINE, f)) or hashlib.sha256(open(os.path.join(RACINE, f), 'rb').read()).hexdigest() != h]
 check('bibliothèques de vendor/ intactes (empreinte SHA-256 connue)', not abime, abime)
