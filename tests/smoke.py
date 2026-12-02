@@ -678,7 +678,10 @@ with sync_playwright() as p:
     pg.goto(URL + '#brouillon'); pg.wait_for_timeout(400)
     pg.click('#fab'); pg.wait_for_timeout(300); pg.keyboard.type('Photos'); pg.keyboard.press('Enter'); pg.keyboard.type('Texte')
     pg.set_input_files('#att-any', files=[{'name': 'IMG_0001.HEIC', 'mimeType': 'image/heic', 'buffer': HEIC}])
-    pg.wait_for_function("(()=>{const i=document.querySelector('#ne-body img.nimg');return i&&i.naturalWidth>0})()", timeout=20000)
+    # attente en Python : wait_for_function(chaîne) est refusé par la politique de sécurité dans WebKit (« unsafe-eval »)
+    for _ in range(100):
+        if pg.evaluate("(()=>{const i=document.querySelector('#ne-body img.nimg');return !!(i&&i.naturalWidth>0)})()"): break
+        pg.wait_for_timeout(200)
     check('photo HEIC : convertie et affichée dans la note', pg.evaluate("document.querySelector('#ne-body img.nimg').naturalWidth") == 64 and pg.evaluate("phGet(document.querySelector('#ne-body img.nimg').dataset.p).then(r=>r.type)") == 'image/jpeg')
     pg.set_input_files('#att-any', files=[{'name': 'scan.tiff', 'mimeType': 'image/tiff', 'buffer': b'II*\x00abc'}]); pg.wait_for_timeout(900)
     check('photo illisible : ajoutée comme fichier, pas une image vide', len(pg.query_selector_all('#ne-body img.nimg')) == 1 and 'scan.tiff' in pg.inner_text('#ne-body'))
