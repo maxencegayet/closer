@@ -752,13 +752,15 @@ with sync_playwright() as p:
     pg.click('#fab'); pg.wait_for_timeout(300); pg.keyboard.type('Zoom'); pg.keyboard.press('Enter')
     pg.set_input_files('#att-any', files=[{'name': 'z.png', 'mimeType': 'image/png', 'buffer': __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDKgCxADAH1RA/1o3lYcAAAAAElFTkSuQmCC')}]); pg.wait_for_timeout(800)
     pg.tap('#ne-body img.nimg'); pg.wait_for_timeout(300)
-    cdp = c.new_cdp_session(pg)
-    bb = pg.query_selector('#ph-view .pvimg img').bounding_box(); cx = bb['x'] + bb['width'] / 2; cy = bb['y'] + bb['height'] / 2
-    T = lambda ty, pts: cdp.send('Input.dispatchTouchEvent', {'type': ty, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
-    T('touchStart', [(cx - 30, cy), (cx + 30, cy)])
-    for k in range(1, 9): T('touchMove', [(cx - 30 - k * 8, cy), (cx + 30 + k * 8, cy)]); pg.wait_for_timeout(16)
-    T('touchEnd', []); pg.wait_for_timeout(300)
-    check('pincer la photo : la photo s\'agrandit, la page reste à sa taille', 'scale(' in pg.evaluate("document.querySelector('#ph-view .pvimg img').style.transform") and pg.evaluate('visualViewport.scale') == 1)
+    # le pincement passe par CDP (Chromium seulement) ; dans WebKit on vérifie le reste du plein écran
+    if ENGINE == 'chromium':
+        cdp = c.new_cdp_session(pg)
+        bb = pg.query_selector('#ph-view .pvimg img').bounding_box(); cx = bb['x'] + bb['width'] / 2; cy = bb['y'] + bb['height'] / 2
+        T = lambda ty, pts: cdp.send('Input.dispatchTouchEvent', {'type': ty, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
+        T('touchStart', [(cx - 30, cy), (cx + 30, cy)])
+        for k in range(1, 9): T('touchMove', [(cx - 30 - k * 8, cy), (cx + 30 + k * 8, cy)]); pg.wait_for_timeout(16)
+        T('touchEnd', []); pg.wait_for_timeout(300)
+        check('pincer la photo : la photo s\'agrandit, la page reste à sa taille', 'scale(' in pg.evaluate("document.querySelector('#ph-view .pvimg img').style.transform") and pg.evaluate('visualViewport.scale') == 1)
     pg.tap('#ph-view [data-act="pv-sizes"]'); pg.wait_for_timeout(150)
     check('plein écran : boutons et tailles tiennent dans la largeur de l\'iPhone', pg.evaluate("[...document.querySelectorAll('#ph-view button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth})"))
     check('zoom photo : aucune erreur', not errs, errs)
