@@ -741,6 +741,8 @@ with sync_playwright() as p:
     for k in range(1, 9): T('touchMove', [(cx - 30 - k * 8, cy), (cx + 30 + k * 8, cy)]); pg.wait_for_timeout(16)
     T('touchEnd', []); pg.wait_for_timeout(300)
     check('pincer la photo : la photo s\'agrandit, la page reste à sa taille', 'scale(' in pg.evaluate("document.querySelector('#ph-view .pvimg img').style.transform") and pg.evaluate('visualViewport.scale') == 1)
+    pg.tap('#ph-view [data-act="pv-sizes"]'); pg.wait_for_timeout(150)
+    check('plein écran : boutons et tailles tiennent dans la largeur de l\'iPhone', pg.evaluate("[...document.querySelectorAll('#ph-view button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth})"))
     check('zoom photo : aucune erreur', not errs, errs)
     c.close()
 

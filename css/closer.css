@@ -854,3 +854,11 @@ body.phresizing,body.phresizing *{cursor:ew-resize!important;user-select:none!im
 .phview .pvsize[hidden]{display:none}
 .phview:has(.pvsize) img{max-height:100%}
 .pvbar button[aria-expanded="true"]{background:#fff;color:#141414}
+/* 2 déc. (retour de Maxence) : plein écran sans débordement — fond opaque, barre et tailles toujours dans l'écran */
+.phview{background:#000;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));overflow:hidden}
+.pvbar{width:100%;max-width:520px;gap:8px;margin-top:14px;flex:none;flex-wrap:wrap;justify-content:center}
+.pvbar button{flex:1 1 auto;padding:12px 10px;font-size:14px;white-space:nowrap}
+.phview .pvsize{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:16px;margin-top:12px;flex:none}
+.phview .pvsize[hidden]{display:none}
+.pvsize button{padding:9px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+.pvsize+.pvbar{margin-top:10px}

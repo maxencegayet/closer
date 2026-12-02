@@ -848,7 +848,7 @@ function phWait(im){
    Au choix dans le plein écran (Petite, Moyenne, Grande, Pleine largeur) ou, sur ordinateur, en tirant la poignée. */
 function phW(v){v=Math.round((+v||0)/5)*5;return v>=15&&v<100?v:0;}
 function phSetW(im,w){w=phW(w);if(w)im.setAttribute("data-w",String(w));else im.removeAttribute("data-w");}
-var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine largeur"]];
+var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine"]];
 // toucher une photo : plein écran, avec Supprimer et Enregistrer
 var phFiles={};
 function phView(im){
