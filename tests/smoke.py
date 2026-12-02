@@ -186,6 +186,7 @@ with sync_playwright() as p:
     check('bouton Compte visible', pa.is_visible('#ac-btn'))
     check('statistique « open » envoyée une fois', [e['ev'] for e in EVENTS].count('open') == 1)
     check('statistique « first_item » envoyée', 'first_item' in [e['ev'] for e in EVENTS])
+    check('statistique « sheet_open » envoyée une fois (fiche d\'ajout ouverte)', [e['ev'] for e in EVENTS].count('sheet_open') == 1)
     check('sans session : bibliothèque Supabase pas chargée à l\'ouverture', pa.evaluate("SB===null&&!sbLoading"))
     open_account(pa)
     pa.wait_for_timeout(300)

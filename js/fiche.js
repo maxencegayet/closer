@@ -23,6 +23,8 @@ function unlockPage(){
 }
 function openSheet(s,from){
   sheetOpener=from||null;sheet=s;renderSheet();
+  // 2 déc. (audit n° 5) : la fiche d'ajout a été ouverte au moins une fois sur cet appareil (anonyme, une seule fois)
+  if(s&&s.mode==="new"&&typeof stat1==="function")stat1("sheet_open");
   lockPage();document.body.classList.add("sheet-open");
   $("app").inert=true;$("nav").inert=true;$("fab").inert=true;
   $("sheet").scrollTop=0;
