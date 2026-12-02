@@ -636,6 +636,16 @@ with sync_playwright() as p:
     check('toucher une photo : plein écran avec Fermer et Supprimer', pg.is_visible('#ph-view img') and pg.is_visible('#ph-view [data-act="pv-del"]'))
     pg.click('#ph-view [data-act="pv-del"]'); pg.wait_for_timeout(300)
     check('« Supprimer » retire la photo de la note', not pg.query_selector('#ne-body img.nimg') and '<img' not in pg.evaluate("state.items.get(state.noteOpen).html") and not pg.query_selector('#ph-view'))
+    # 2 déc. : « Annuler » remet la photo
+    check('« Supprimer » une photo : « Annuler » proposé', pg.is_visible('#toast-undo'))
+    pg.click('#toast-undo'); pg.wait_for_timeout(300)
+    check('« Annuler » remet la photo dans la note', pg.query_selector('#ne-body img.nimg') is not None and '<img' in pg.evaluate("state.items.get(state.noteOpen).html"))
+    # 2 déc. : base des photos fermée par le navigateur (« The database connection is closing ») : rouverte, la photo s'enregistre
+    pg.evaluate("phOpen().then(db=>db.close())"); pg.wait_for_timeout(100)
+    nimg = len(pg.query_selector_all('#ne-body img.nimg'))
+    pg.set_input_files('#att-any', files=[{'name': 'p2.png', 'mimeType': 'image/png', 'buffer': PNG}]); pg.wait_for_timeout(900)
+    ids = pg.eval_on_selector_all('#ne-body img.nimg', 'e=>e.map(x=>x.dataset.p)')
+    check('base des photos fermée : rouverte, la photo s\'ajoute et s\'enregistre', len(ids) == nimg + 1 and pg.evaluate("(id)=>phGet(id).then(r=>!!r)", ids[-1]))
     # photo pas encore arrivée
     pg.evaluate("""()=>{state.items.set('zz',{kind:'note',title:'Depuis le Mac',text:'',html:'<div><img class="nimg" data-p="labsente123" alt=""></div>',hk:hsh(''),folder:'',pinned:false,created:1,updated:Date.now()});persistLocal();}""")
     pg.click('[data-act="note-close"]'); pg.wait_for_timeout(300); pg.click('#l-notes .nrow[data-id="zz"]'); pg.wait_for_timeout(700)
@@ -718,9 +728,13 @@ with sync_playwright() as p:
     check('texte sélectionné + adresse : le texte devient le lien', '<a class="nlink" href="https://moodle.exemple.fr/cours">Mon cours</a>' in H() and not pg.is_visible('#ln-row'), H())
     pg.route('https://www.lemonde.fr/**', lambda r: r.fulfill(status=200, body='ok'))
     c.route('https://www.lemonde.fr/**', lambda r: r.fulfill(status=200, body='ok'))
+    # 2 déc. : sur ordinateur, un clic simple place le curseur dans le lien (modifier son texte), ⌘-clic l'ouvre
+    npages = len(c.pages)
+    pg.click('#ne-body a.nlink >> nth=0'); pg.wait_for_timeout(300)
+    check('ordinateur : clic simple sur un lien = curseur dans le lien, rien ne s\'ouvre', len(c.pages) == npages and pg.evaluate("(()=>{const s=getSelection();return !!(s.anchorNode&&s.anchorNode.parentElement&&s.anchorNode.parentElement.closest('a.nlink'))})()"))
     with c.expect_page() as np:
-        pg.click('#ne-body a.nlink >> nth=0')
-    check('toucher un lien : il s\'ouvre dans un nouvel onglet du navigateur', np.value.url.startswith('https://www.lemonde.fr'))
+        pg.click('#ne-body a.nlink >> nth=0', modifiers=['ControlOrMeta'])
+    check('ordinateur : ⌘-clic sur un lien l\'ouvre dans un nouvel onglet du navigateur', np.value.url.startswith('https://www.lemonde.fr'))
     np.value.close()
     check('lien dangereux écarté au nettoyage', 'href' not in pg.evaluate("rteClean('<div><a href=\"javascript:alert(1)\">x</a></div>')") and 'nlink' in pg.evaluate("rteClean('<div><a href=\"https://a.fr\">x</a></div>')"))
     pg.click('#ne-tools [data-act="aa"]'); pg.wait_for_timeout(100)

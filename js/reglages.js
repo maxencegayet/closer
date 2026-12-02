@@ -30,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."],
   ["2 déc.","Photo en plein écran : les boutons tiennent dans l'écran de l'iPhone et le fond est noir, la note ne se voit plus derrière."],
   ["1 déc.","Photo en plein écran : pince avec deux doigts pour zoomer sur la photo seule (l'écran ne s'agrandit plus en entier), fais-la glisser d'un doigt, touche deux fois pour zoomer ou revenir. Les tailles sont rangées sous « Taille »."],
   ["1 déc.","Brouillon : ajoute des liens. Colle une adresse (sur un mot sélectionné, il devient le lien), tape-la puis une espace, ou utilise « Lien » dans « Aa » (⌘K sur Mac). Toucher un lien l'ouvre dans ton navigateur. Sur Mac, les photos choisies depuis « Photos » dans le sélecteur s'ajoutent mieux."],

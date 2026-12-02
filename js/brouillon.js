@@ -609,19 +609,32 @@ function phOpen(){
     if(!window.indexedDB){ko(new Error("IndexedDB indisponible"));return;}
     var r=indexedDB.open("closer",1);
     r.onupgradeneeded=function(){r.result.createObjectStore("att");};
-    r.onsuccess=function(){ok(r.result);};r.onerror=function(){ko(r.error);};
+    r.onsuccess=function(){var db=r.result;
+      // Chrome et Safari peuvent fermer la base (mise en veille, ménage) : on l'oublie pour la rouvrir au prochain usage
+      db.onclose=function(){phDb=null;};db.onversionchange=function(){try{db.close();}catch(e){}phDb=null;};
+      ok(db);};
+    r.onerror=function(){phDb=null;ko(r.error);};
   });
   return phDb;
+}
+/* 2 déc. : « The database connection is closing » (Chrome sur Mac) ; la connexion gardée en mémoire était fermée et
+   la photo ne s'enregistrait pas. phUse rouvre la base et réessaie une fois. */
+function phUse(fn){
+  return phOpen().then(fn).catch(function(e){
+    var n=e&&e.name,m=String(e&&e.message||"");
+    if(n!=="InvalidStateError"&&!/clos/i.test(m))throw e;
+    phDb=null;return phOpen().then(fn);
+  });
 }
 // rangé en octets (ArrayBuffer) et non en Blob : Safari refuse les Blob dans IndexedDB dans certains cas
 // (navigation privée, et constaté dans les tests WebKit le 25 nov.)
 function phPut(id,rec){
   return rec.blob.arrayBuffer().then(function(buf){
-    return phOpen().then(function(db){return new Promise(function(ok,ko){var t=db.transaction("att","readwrite");t.objectStore("att").put({buf:buf,type:rec.type||rec.blob.type||"",name:rec.name||""},id);t.oncomplete=function(){ok();};t.onerror=function(){ko(t.error);};t.onabort=function(){ko(t.error);};});});
+    return phUse(function(db){return new Promise(function(ok,ko){var t=db.transaction("att","readwrite");t.objectStore("att").put({buf:buf,type:rec.type||rec.blob.type||"",name:rec.name||""},id);t.oncomplete=function(){ok();};t.onerror=function(){ko(t.error);};t.onabort=function(){ko(t.error);};});});
   });
 }
 function phGet(id){
-  return phOpen().then(function(db){return new Promise(function(ok,ko){var q=db.transaction("att").objectStore("att").get(id);
+  return phUse(function(db){return new Promise(function(ok,ko){var q=db.transaction("att").objectStore("att").get(id);
     q.onsuccess=function(){var r=q.result;if(!r){ok(null);return;}ok({blob:r.blob||new Blob([r.buf],{type:r.type||""}),type:r.type,name:r.name});};q.onerror=function(){ko(q.error);};});});
 }
 function phPath(id){return SU?SU.id+"/"+id:null;}
@@ -657,11 +670,11 @@ function phRefs(){
   phQ().forEach(function(id){s[id]=1;});
   return s;
 }
-function phKeys(){return phOpen().then(function(db){return new Promise(function(ok,ko){var q=db.transaction("att").objectStore("att").getAllKeys();q.onsuccess=function(){ok(q.result||[]);};q.onerror=function(){ko(q.error);};});});}
+function phKeys(){return phUse(function(db){return new Promise(function(ok,ko){var q=db.transaction("att").objectStore("att").getAllKeys();q.onsuccess=function(){ok(q.result||[]);};q.onerror=function(){ko(q.error);};});});}
 function phDelLocal(ids){
   if(!ids.length)return Promise.resolve();
   ids.forEach(function(id){if(phUrls[id]){try{URL.revokeObjectURL(phUrls[id]);}catch(e){}delete phUrls[id];}delete phFiles[id];});
-  return phOpen().then(function(db){return new Promise(function(ok){var t=db.transaction("att","readwrite"),st=t.objectStore("att");ids.forEach(function(id){st.delete(id);});t.oncomplete=ok;t.onerror=ok;t.onabort=ok;});});
+  return phUse(function(db){return new Promise(function(ok){var t=db.transaction("att","readwrite"),st=t.objectStore("att");ids.forEach(function(id){st.delete(id);});t.oncomplete=ok;t.onerror=ok;t.onabort=ok;});});
 }
 // tout le dossier du compte (pages de 1000)
 function phListAll(){
@@ -879,9 +892,11 @@ document.addEventListener("click",function(ev){
     var bs=$("ne-body");phSetW(v._img,+a.dataset.v);if(bs)rteSave(bs);phViewClose();
   }
   else if(act==="pv-del"&&v){
-    var im2=v._img,w=im2&&im2.parentNode,b=$("ne-body");
+    // 2 déc. : « Annuler » 6 s (la note d'avant est gardée ; le ménage des photos attend la fin du délai)
+    var im2=v._img,w=im2&&im2.parentNode,b=$("ne-body"),nid=state.noteOpen,before=nid?snap(nid):null;
     if(w&&w!==b&&w.childNodes.length===1)w.remove();else if(im2)im2.remove();
-    if(b)rteSave(b);phViewClose();showToast("Photo retirée de la note",true);
+    if(b)rteSave(b);phViewClose();
+    if(before){showToast("Photo retirée de la note");lastDeleted={id:nid,data:before};}else showToast("Photo retirée de la note",true);
   }
   else if(act==="pv-share"&&v){
     var f=phFiles[v._img.dataset.p];

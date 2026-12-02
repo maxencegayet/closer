@@ -98,10 +98,14 @@ function lnRemove(){
 }
 document.addEventListener("submit",function(ev){if(ev.target&&ev.target.id==="ln-row"){ev.preventDefault();lnApply();}});
 document.addEventListener("keydown",function(ev){if(ev.target&&ev.target.id==="ln-url"&&ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();lnClose(true);}},true);
+function lnDesk(){try{return matchMedia("(hover: hover) and (pointer: fine)").matches;}catch(e){return false;}}
 // toucher un lien : il s'ouvre dans le navigateur (nouvel onglet, hors de l'appli installée)
 document.addEventListener("click",function(ev){
   var a=ev.target.closest&&ev.target.closest("#ne-body a.nlink");if(!a)return;
   ev.preventDefault();
+  // 2 déc. : sur ordinateur, un clic simple place le curseur dans le lien (pour modifier son texte) ;
+  // ⌘-clic (Ctrl-clic) l'ouvre, comme dans Notes ou Notion. Sur iPhone, toucher l'ouvre toujours.
+  if(lnDesk()&&!(ev.metaKey||ev.ctrlKey))return;
   var s=window.getSelection();if(s&&!s.isCollapsed&&a.contains(s.anchorNode))return;   // on sélectionne le texte du lien : pas d'ouverture
   var u=lnSafe(a.getAttribute("href"));if(!u)return;
   if(/^(mailto|tel):/i.test(u)){location.href=u;return;}

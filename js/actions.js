@@ -44,7 +44,10 @@ function chime(){
   try{
     if(navigator.audioSession)navigator.audioSession.type="ambient"; /* iPhone : respecte le mode silencieux */
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    if(!actx)actx=new AC();if(actx.state==="suspended")actx.resume();
+    if(!actx||actx.state==="closed")actx=new AC();
+    /* 2 déc. : sur iPhone, resume() échoue parfois (« Failed to start the audio device », appel en cours, autre appli
+       qui joue du son) ; sans effet visible, mais l'erreur remontait. On l'ignore et on repartira d'un son neuf. */
+    if(actx.state==="suspended"||actx.state==="interrupted"){var cx=actx,p=cx.resume();if(p&&p.catch)p.catch(function(){try{cx.close();}catch(e){}if(actx===cx)actx=null;});}
     var t0=actx.currentTime+0.01;
     [[1046.5,0],[1568,0.075]].forEach(function(n){
       var o=actx.createOscillator(),g=actx.createGain();
