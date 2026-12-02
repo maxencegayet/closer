@@ -75,20 +75,21 @@ nav.tabs a:focus-visible{outline-color:var(--surface);outline-offset:-3px}
 .note{background:var(--surface);border-radius:16px;padding:12px 16px;font-size:14px}
 
 /* le solde du jour */
-.hero{background:var(--solid);color:var(--surface);border-radius:28px;padding:20px 22px 22px;display:flex;flex-direction:column;gap:16px}
-.hero .date{font-size:15px;font-weight:500;color:var(--hero-soft)}
+/* 2 déc. (audit n° 5) : carte plus basse, pour voir la première tâche sans faire défiler */
+.hero{background:var(--solid);color:var(--surface);border-radius:24px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.hero .date{font-size:14px;font-weight:500;color:var(--hero-soft)}
 .hero .date::first-letter{text-transform:uppercase}
-.hero .count{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.hero .num{font-weight:800;font-size:clamp(76px,23vw,112px);line-height:.8;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-.hero .lbl{font-size:19px;font-weight:700;line-height:1.15;padding-bottom:1px}
+.hero .count{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero .num{font-weight:800;font-size:clamp(48px,13vw,64px);line-height:.85;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.hero .lbl{font-size:17px;font-weight:700;line-height:1.15;padding-bottom:1px}
 .hero .lbl span{display:block;font-weight:500;color:var(--hero-soft)}
-.hero .msg{font-weight:800;font-size:clamp(32px,9vw,46px);line-height:1;letter-spacing:-.04em;text-wrap:balance}
-.hero .sub{font-size:16px;color:var(--hero-soft);margin-top:-6px}
-.segs{display:flex;gap:4px;height:12px}
-.segs i{flex:1;border-radius:6px;background:var(--hero-off)}
+.hero .msg{font-weight:800;font-size:clamp(26px,7vw,34px);line-height:1;letter-spacing:-.04em;text-wrap:balance}
+.hero .sub{font-size:15px;color:var(--hero-soft);margin-top:-4px}
+.segs{display:flex;gap:4px;height:8px}
+.segs i{flex:1;border-radius:4px;background:var(--hero-off)}
 .segs i.on{background:var(--surface)}
-.pbar{height:12px;border-radius:6px;background:var(--hero-off);overflow:hidden}
-.pbar i{display:block;height:100%;border-radius:6px;background:var(--surface)}
+.pbar{height:8px;border-radius:4px;background:var(--hero-off);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--surface)}
 
 /* les 7 prochains jours */
 /* 7 jours passés à gauche, hors champ : on les voit en faisant glisser la bande */
@@ -115,7 +116,8 @@ section.block{display:flex;flex-direction:column;gap:8px}
 h2{font-weight:600;font-size:14px;color:var(--muted);margin:0}
 h2::first-letter{text-transform:uppercase}
 h2.late{color:var(--late)}
-.sh .n{font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+/* 2 déc. : pas de chiffres tabulaires ici, ils élargissent aussi le point et les deux-points (« Dim . », « lun . 30 ») */
+.sh .n{font-size:14px;font-weight:600;color:var(--muted)}
 
 .list{background:var(--surface);border-radius:20px;padding:4px 0;position:relative}
 .row{display:flex;align-items:center;gap:12px;padding:0 0 0 16px;position:relative;touch-action:pan-y}
@@ -435,13 +437,13 @@ ol.sdetail,ul.sdetail{padding-left:74px;display:flex;flex-direction:column;gap:6
 .tsum .late{color:var(--late)}
 .body.tline{flex-direction:row;align-items:center;gap:12px}
 .body.tline .title{flex:1;min-width:0}
-.side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;max-width:42%;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;max-width:42%;text-align:right;font-size:13px;color:var(--muted)}
 .side .sd{font-weight:600;color:var(--ink);white-space:nowrap}
 .side .sd .late{color:var(--late)}
 .side .sc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .done .side .sd{color:var(--muted);font-weight:500}
-.bang{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--solid);color:var(--surface);font-style:normal;font-size:11px;font-weight:800;margin-right:7px;vertical-align:1px}
-.done .bang{background:var(--muted)}
+.bang{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px;fill:var(--ink);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.done .bang{fill:var(--muted);stroke:var(--muted)}
 .fh{width:100%;border:0;background:transparent;text-align:left;padding:4px 8px;margin:-4px 0;border-radius:10px;cursor:pointer;align-items:center}
 .fh h2{flex:1}
 .fchev{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease-out);margin-left:-4px}

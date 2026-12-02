@@ -204,7 +204,8 @@ var REP_ICON='<svg class="repi" viewBox="0 0 24 24" aria-label="se répète" rol
 function emptyState(title,text,label){
   return '<div class="emptyst"><b>'+esc(title)+'</b><p>'+esc(text)+'</p>'+(label?'<button type="button" class="btn small" data-act="add">'+esc(label)+'</button>':"")+'</div>';
 }
-var BANG='<i class="bang" aria-hidden="true">!</i>';
+// 2 déc. : un drapeau (le « ! » dans un rond noir se lisait comme une erreur)
+var BANG='<svg class="bang" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.6M3 2.2h6.2L7.8 4.4l1.4 2.2H3z"/></svg>';
 var GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 /* mode « Ranger » : une poignée à faire glisser (ou flèches haut et bas au clavier) */
 function gripBtn(a,id,ti){

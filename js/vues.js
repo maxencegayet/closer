@@ -18,7 +18,7 @@ function renderJour(){
 
   var h='<div class="date">'+esc(dateTxt)+'</div>';
   if(state.mode==="loading"){h+='<div class="msg">Chargement</div>';}
-  else if(!total){h+='<div class="msg">Rien de prévu aujourd\'hui</div><div class="sub">Touche le bouton + pour ajouter une tâche ou une habitude.</div>';}
+  else if(!total){h+='<div class="msg">Rien de prévu aujourd\'hui</div><div class="sub">'+(byKind("task").length||byKind("daily").length?"Touche le bouton + pour ajouter une tâche ou une habitude.":"Tes devoirs, tes tâches et tes habitudes au même endroit. Touche + pour commencer.")+'</div>';}
   else{
     if(!rest)h+='<div class="msg">Journée bouclée</div><div class="sub">'+done+' sur '+total+' '+(done>1?"faites":"faite")+'. '+esc(cheer(t))+'</div>';
     else{
@@ -69,7 +69,10 @@ function renderJour(){
 
   var html="";
   if(state.day===t){
-    html+=onboardCard()+recapCard();
+    // 2 déc. (audit n° 5) : « Premiers pas » passe sous la liste du jour dès qu'il y a quelque chose à faire,
+    // pour que la première tâche se voie sans faire défiler
+    var onb=onboardCard(), onbTop=!total;
+    html+=(onbTop?onb:"")+recapCard();
     var wk=byKind("weekly").sort(function(a,b){return (weekCount(a.d)>=(a.d.target||1)?1:0)-(weekCount(b.d)>=(b.d.target||1)?1:0);});
     var hasHab=dRest.length||wk.length;
     // les retards à part, repliables, avec un geste pour tout reporter ; la journée reste lisible en dessous
@@ -85,6 +88,7 @@ function renderJour(){
       var hLab=[hLeft?hLeft+" aujourd'hui":"",wLeft?wLeft+" cette semaine":""].filter(Boolean).join(" · ")||(dDone.length||wk.length?"Faites":"");
       html+=block("Habitudes",hLab,dRest.map(dailyRow).concat(wk.map(weeklyRow)).join(""));
     }
+    if(!onbTop)html+=onb;
     var und=tasks.filter(function(x){return !x.d.done&&!isDate(x.d.due);}).sort(sortTasks);
     // repliée par défaut : ce n'est pas pour aujourd'hui, la journée reste courte
     if(und.length)html+=foldBlock("jour:undated","Sans date, à caser",und.length,und.map(function(x){return taskRow(x,true);}).join(""));

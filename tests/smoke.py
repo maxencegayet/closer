@@ -170,6 +170,7 @@ with sync_playwright() as p:
 
     # 1. Sans réglage Supabase : l'app marche, sans bouton Compte
     c, pg, errs = device(cfg=False)
+    check('premier lancement : la carte dit à quoi sert Closer', 'devoirs, tes tâches et tes habitudes' in pg.inner_text('#hero') and pg.query_selector('#l-jour .onb') is not None)
     add_task(pg, 'Tâche locale')
     pg.reload(); pg.wait_for_timeout(500)
     check('sans compte : la tâche reste après rechargement', items(pg) == ['Tâche locale'])
@@ -340,6 +341,10 @@ with sync_playwright() as p:
     jour = lambda x: x.split(' · ')[0] if 'aujourd' in x.split(' · ')[0] else x
     nums = sum(int(''.join(ch for ch in jour(h.split('\n')[-1]) if ch.isdigit()) or 0) for h in heads if h.startswith(('Aujourd','En retard','Habitudes')))
     check('carte noire = Aujourd\'hui + Habitudes du jour (%d = %d)' % (hero, nums), hero == nums == 3)
+    # 2 déc. (audit n° 5) : la première tâche se voit sans faire défiler ; « Premiers pas » passe sous la liste du jour
+    check('première tâche du Jour visible en haut de l\'écran (moins de 370 px, 410 avant)', pg.evaluate("document.querySelector('#l-jour .row').getBoundingClientRect().top") < 370, pg.evaluate("document.querySelector('#l-jour .row').getBoundingClientRect().top"))
+    check('« Premiers pas » sous la liste du jour quand il y a des tâches', pg.evaluate("(()=>{const o=document.querySelector('#l-jour .onb'),r=document.querySelector('#l-jour .row');return !o||!!(r.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)})()"))
+    check('tâches dans 2 à 6 jours : jour abrégé sans chiffres tabulaires (pas de « Dim . »)', pg.evaluate("getComputedStyle(document.querySelector('#l-jour .side')||document.body).fontVariantNumeric") != 'tabular-nums')
     c.close()
 
     # 7 quinquies. Tâches et devoirs dans un seul onglet, menu « Trier et ranger », points de l'agenda
