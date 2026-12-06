@@ -6,7 +6,14 @@ function render(){
   if(a&&a.id&&!a.closest(".sheet")&&((a.tagName==="INPUT"&&a.type==="text")||a.tagName==="TEXTAREA"))keep={id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd};
   var n=$("note");n.hidden=!state.note;n.textContent=state.note;
   rollRepeats();
-  renderJour();renderTaches();renderObjectifs();renderHabits();renderBrouillon();animateFills();
+  // seul l'onglet affiché est redessiné (les autres le seront à leur ouverture : route() appelle render()) ;
+  // le Brouillon fait aussi son ménage quand on quitte une note ouverte
+  var v=curView;
+  if(!v||v==="jour")renderJour();
+  if(!v||v==="taches")renderTaches();
+  if(!v||v==="objectifs"){renderObjectifs();renderHabits();}
+  if(!v||v==="brouillon"||state.noteOpen||!$("nb-ed").hidden)renderBrouillon();
+  animateFills();
   var fid=focusAfter||(keep&&keep.id);focusAfter=null;
   if(fid){var el=$(fid);if(el&&el!==document.activeElement){el.focus();if(keep&&keep.id===fid){if(!el.value)el.value=keep.v;try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}}
 }

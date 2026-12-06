@@ -95,12 +95,24 @@ function itemOk(id,d){
 function newId(){
   return "l"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
-function persistLocal(){
+// enregistrement sur l'appareil juste après l'affichage (la coche se voit tout de suite), regroupé si plusieurs
+// changements se suivent ; écrit aussitôt si Closer passe en arrière-plan ou se ferme
+var persistPending=false;
+function persistNow(){
+  if(!persistPending)return;persistPending=false;
   if(state.mode!=="local")return;
   try{localStorage.setItem(LS_KEY,JSON.stringify(Array.from(state.items.entries())));}
   catch(e){logErr("stockage",e);storageWarn();}
+}
+function persistLocal(){
+  if(state.mode!=="local")return;
+  if(!persistPending){persistPending=true;
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(persistNow,0);});else setTimeout(persistNow,0);
+    setTimeout(persistNow,200);}   // filet : onglet en arrière-plan, où requestAnimationFrame attend
   schedSync(1500);
 }
+addEventListener("pagehide",persistNow);
+document.addEventListener("visibilitychange",function(){if(document.hidden)persistNow();});
 function put(id,data){
   state.items.set(id,data);
 }
