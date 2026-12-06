@@ -106,7 +106,7 @@ try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persiste
     if(Math.abs(dx)<thr()||(isNote&&dx>0)){reset();return;}
     var r=row,b=bg,i=id,d=dx,nt=isNote;row=null;bg=null;
     r.style.transition="transform 170ms var(--ease-out)";r.style.transform="translateX("+(d>0?w:-w)+"px)";
-    try{haptic();}catch(e){}
+    try{haptic();if(!nt&&d>0&&!fxOff())chime();}catch(e){}
     setTimeout(function(){if(b)b.remove();if(nt){var dn=get(i);if(dn)delItem(i,dn);}else if(d>0)taskDone(i);else taskTomorrow(i);},160);
   },{passive:true});
   document.addEventListener("touchcancel",reset,{passive:true});

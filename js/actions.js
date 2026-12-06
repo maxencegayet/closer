@@ -71,6 +71,21 @@ function haptic(){
     var l=$("hap");if(l)l.click();
   }catch(e){}
 }
+/* cocher une tâche : petit son et vibration, la coche se remplit, la tâche reste un instant barrée
+   (le temps d'apprécier), puis s'efface en douceur ; alors seulement elle passe dans « Fait » */
+var ticking={}, TICK_HOLD=window.__CLOSER_TEST&&!window.__CLOSER_TICK?0:850;   // tests : tout de suite, sauf le test dédié
+function tickTask(id,btn){
+  if(ticking[id])return;
+  var row=btn&&btn.closest(".row");
+  if(!fxOff()){haptic();chime();}
+  if(!row||reduce.matches||!TICK_HOLD){taskDone(id);return;}
+  ticking[id]=1;
+  btn.classList.add("on");btn.setAttribute("aria-checked","true");row.classList.add("done","ticked");
+  setTimeout(function(){
+    row.style.height=row.offsetHeight+"px";void row.offsetHeight;row.classList.add("leaving");row.style.height="0px";
+    setTimeout(function(){delete ticking[id];taskDone(id);},320);
+  },TICK_HOLD);
+}
 function savedFx(id,txt){
   if(!fxOff()){haptic();chime();}
   showToast(txt,true);$("toast").classList.remove("ok");void $("toast").offsetWidth;$("toast").classList.add("ok");
@@ -304,7 +319,7 @@ document.addEventListener("click",function(ev){
   if(act==="undo"){if(lastDeleted){(Array.isArray(lastDeleted)?lastDeleted:[lastDeleted]).forEach(function(u){if(u.data)save(u.id,u.data);else remove(u.id,true);});lastDeleted=null;}clearTimeout(toastTimer);$("toast").classList.remove("open");return;}
   if(!d)return;
   if(act==="weekly"){var ds=(d.dones||[]).slice(),wi=ds.indexOf(t);if(wi>=0)ds.splice(wi,1);else ds.push(t);d.dones=ds.slice(-80);save(id,d);}
-  else if(act==="task"){if(!d.done)taskDone(id);else{d.done=false;d.doneOn="";d.doneAt=0;save(id,d);}}
+  else if(act==="task"){if(!d.done)tickTask(id,b);else{d.done=false;d.doneOn="";d.doneAt=0;save(id,d);}}
   else if(act==="daily"){
     if(d.lastDone===t){d.lastDone=d.prevDone||"";d.streak=d.prevStreak||0;}
     else{d.prevDone=d.lastDone||"";d.prevStreak=d.streak||0;d.streak=(d.lastDone===prevDue(d,t)?(d.streak||0):0)+1;d.lastDone=t;}

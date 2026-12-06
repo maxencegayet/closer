@@ -131,6 +131,12 @@ h2.late{color:var(--late)}
 .check.round{border-radius:50%}
 .check.on,.check[aria-checked="true"]{background:var(--credit);border-color:var(--credit)}
 .check svg{width:14px;height:14px;stroke:var(--on-credit);stroke-width:3;fill:none;opacity:0}
+/* tâche qu'on vient de cocher (js tickTask) : coche qui « pop », titre barré, puis la rangée se replie */
+.row.ticked .check{animation:tickPop 360ms var(--ease-out)}
+.row.ticked .check svg{transition:opacity 160ms}
+.row.ticked .title{transition:color 300ms}
+.row.leaving{overflow:hidden;opacity:0;transition:height 300ms var(--ease-out),opacity 220ms ease-out}
+@keyframes tickPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
 .check.on svg,.check[aria-checked="true"] svg{opacity:1}
 .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border:0;background:transparent;text-align:left;padding:13px 16px 13px 0;border-radius:12px}
 .body:focus-visible{outline-offset:-2px}

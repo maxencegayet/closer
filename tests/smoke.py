@@ -1477,6 +1477,21 @@ with sync_playwright() as p:
     check('aucune erreur (sauvegarde)', not errs, errs)
     c.close()
 
+    # 7 coche. Cocher une tâche : son + vibration, la tâche reste un instant barrée, puis se replie et passe dans « Fait »
+    c, pg, errs = device(cfg=False)
+    pg.evaluate("window.__CLOSER_TICK=1;TICK_HOLD=850;window.__fx=[];var _h=haptic,_c=chime;haptic=function(){__fx.push('v');};chime=function(){__fx.push('s');};0")
+    pg.evaluate("""()=>{const t=new Date(),z=n=>String(n).padStart(2,'0'),d=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());
+      state.items.set('k1',{kind:'task',title:'Finir le rapport',cat:'Perso',due:d,done:false,created:1});render();}""")
+    pg.click('#v-jour .check[data-id="k1"]'); pg.wait_for_timeout(300)
+    check('cocher : son et vibration', pg.evaluate('__fx') == ['v', 's'], pg.evaluate('__fx'))
+    check('cocher : la tâche reste un instant, barrée et cochée', pg.evaluate("(()=>{const r=document.querySelector('#v-jour .check[data-id=\"k1\"]').closest('.row');return r.classList.contains('done')&&getComputedStyle(r.querySelector('.title')).textDecorationLine.includes('line-through')})()")
+          and not pg.evaluate("state.items.get('k1').done"))
+    pg.click('#v-jour .check[data-id="k1"]'); pg.wait_for_timeout(1100)
+    check('cocher : puis elle se replie et passe dans « Fait » (un seul enregistrement malgré le double clic)', pg.evaluate("state.items.get('k1').done") and pg.evaluate("[...state.items.values()].filter(x=>x.title==='Finir le rapport').length") == 1
+          and not pg.evaluate("!!document.querySelector('#l-jour .row:not(.done) .check[data-id=\"k1\"]')"))
+    check('aucune erreur (coche)', not errs, errs)
+    c.close()
+
     # 8. Bandeau de mise à jour quand une nouvelle version est en ligne
     c, pg, errs = device(appv_online='9999')
     pg.wait_for_timeout(3200)
