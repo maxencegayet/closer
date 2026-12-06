@@ -47,6 +47,11 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
   var h=e.data&&e.data.open;if(typeof h!=="string"||h.charAt(0)!=="#")return;
   if(location.hash===h)route();else location.hash=h;
 });
+/* ordinateur (appli installée) : rouvrir Closer remet au premier plan la fenêtre déjà ouverte au lieu d'en ouvrir une deuxième
+   (manifest : launch_handler focus-existing) ; si le lancement vise un écran précis (#...), on y va */
+if("launchQueue" in window&&window.launchQueue.setConsumer)window.launchQueue.setConsumer(function(p){
+  try{var u=p&&p.targetURL?new URL(p.targetURL):null;if(u&&u.hash&&u.hash!==location.hash)location.hash=u.hash;}catch(e){}
+});
 localMode();
 
 /* stockage durable : demande au navigateur de ne pas effacer les données de Closer (Safari peut le faire sinon) */
