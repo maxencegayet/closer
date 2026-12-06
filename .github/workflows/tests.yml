@@ -34,6 +34,12 @@ jobs:
           CHROME: ''
           ENGINE: ${{ matrix.engine }}
         run: python tests/smoke.py
+      - name: Ouverture (rapide, en un seul temps)
+        env:
+          TZ: Europe/Paris
+          CHROME: ''
+          ENGINE: ${{ matrix.engine }}
+        run: python tests/ouverture.py
   push:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -39,9 +39,15 @@
   sh.addEventListener("touchcancel",end);
 })();
 
-route();render();
+route();   /* route() fait le premier rendu complet */
+/* puis on montre tout d'un coup, police comprise (attente de 250 ms au plus), sans apparitions en plusieurs temps */
+(function(){
+  var de=document.documentElement, show=function(){de.classList.remove("boot");};
+  if(document.fonts&&document.fonts.status!=="loaded")Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,250);})]).then(show,show);
+  else show();
+})();
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){});}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||window.__CLOSER_SW)){navigator.serviceWorker.register("sw.js").catch(function(){});}
 // notification touchée alors que Closer était déjà ouvert : le service worker dit quoi montrer
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){
   var h=e.data&&e.data.open;if(typeof h!=="string"||h.charAt(0)!=="#")return;

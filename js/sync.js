@@ -16,9 +16,21 @@ function chkUp(){
 }
 $("upd").addEventListener("click",function(){
   $("upd").textContent="Mise à jour…";
-  var go=function(){location.reload();};
+  var go=function(){location.reload();}, sw=navigator.serviceWorker;
+  // Closer s'ouvre depuis la copie de l'appareil : on attend que la nouvelle version soit copiée et active (5 s au plus),
+  // sinon on efface les copies pour que la page rechargée vienne du réseau
   Promise.resolve(syncTimer?syncNow():0).catch(function(){}).then(function(){
-    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)return navigator.serviceWorker.getRegistration().then(function(rg){return rg&&rg.update();});
+    if(!sw||!sw.getRegistration)return;
+    return sw.getRegistration().then(function(rg){
+      if(!rg)return;
+      return new Promise(function(ok){
+        var t=setTimeout(function(){ok(false);},5000);
+        sw.addEventListener("controllerchange",function(){clearTimeout(t);ok(true);},{once:true});
+        rg.update().catch(function(){});
+      }).then(function(done){
+        if(!done&&window.caches)return caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("closer-")===0;}).map(function(k){return caches.delete(k);}));});
+      });
+    });
   }).catch(function(){}).then(go,go);
 });
 setTimeout(chkUp,2500);

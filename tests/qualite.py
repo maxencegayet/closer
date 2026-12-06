@@ -49,6 +49,10 @@ absents = [f for f in charges if f'"{f}"' not in sw]
 check('chaque fichier de la page est gardé pour le hors ligne (sw.js)', not absents, absents)
 inexistants = [f for f in re.findall(r'"((?:css|js|fonts|matieres)/[^"]+)"', sw) if not os.path.exists(os.path.join(RACINE, f))]
 check('sw.js ne liste que des fichiers qui existent', not inexistants, inexistants)
+# ouverture depuis la copie locale : la version de sw.js doit suivre celle de la page, sinon la mise à jour ne part pas
+v_html = re.search(r'name="closer-version" content="([^"]+)"', html); v_sw = re.search(r'const VERSION = "([^"]+)"', sw)
+check('sw.js et index.html portent la même version', bool(v_html and v_sw and v_html.group(1) == v_sw.group(1)),
+      (v_html and v_html.group(1), v_sw and v_sw.group(1)))
 
 # chaque url(...) des feuilles de style pointe vers un fichier qui existe (la police a été perdue ainsi le 23 nov.)
 casses = []

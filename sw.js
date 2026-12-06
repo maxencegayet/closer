@@ -1,7 +1,10 @@
-/* Closer : hors ligne.
-   Réseau d'abord (sans cache HTTP) pour toujours avoir la dernière version (sauf vendor/ et fonts/ : copie locale d'abord),
-   copie locale en secours quand il n'y a pas de réseau. */
-const CACHE = "closer-v71";
+/* Closer : ouverture instantanée et hors ligne.
+   Copie locale d'abord : chaque version de Closer est copiée en entier à l'installation de ce fichier (CORE), puis
+   servie depuis l'appareil, sans attendre le réseau. Une nouvelle version = un nouveau VERSION ici (le même que
+   <meta name="closer-version"> de index.html, vérifié par tests/qualite.py) : le navigateur voit que ce fichier
+   a changé, copie la nouvelle version à côté de l'ancienne, puis bascule d'un coup (jamais un mélange des deux). */
+const VERSION = "2026-12-06.5";
+const CACHE = "closer-" + VERSION;
 const CORE = [
   "./",
   "index.html",
@@ -89,40 +92,17 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase et le reste : jamais mis en cache
+  if (url.searchParams.has("v")) return;           // vérification de version (sync.js) : toujours le réseau
 
   const nav = req.mode === "navigate";
-  // une seule copie par fichier, sans le « ?v=… » de la vérification de version
   const key = nav ? new URL("./", self.location).href : url.origin + url.pathname;
 
-  // bibliothèque (nom avec sa version) et police : elles ne changent jamais d'un jour à l'autre, donc copie locale
-  // d'abord (ouverture plus rapide, moins de données) ; chaque nouvelle version de Closer les recopie à l'installation
-  if (/\/(vendor|fonts)\/[^/]+$/.test(url.pathname)) {
-    e.respondWith(
-      caches.match(key).then((hit) => hit || fetch(req).then((res) => {
-        if (res && res.ok && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
-        }
-        return res;
-      }))
-    );
-    return;
-  }
-
+  // copie de cette version d'abord ; sinon le réseau, gardé pour la prochaine fois ; hors ligne, la page elle-même
   e.respondWith(
-    fetch(req, { cache: "no-store" })
-      .then((res) => {
-        if (res && res.ok && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(key).then((hit) =>
-          hit || (nav ? caches.match("index.html", { ignoreSearch: true }) : undefined)
-        ).then((hit) => hit || Response.error())
-      )
+    caches.open(CACHE).then((c) => c.match(key).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.ok && res.type === "basic") c.put(key, res.clone()).catch(() => {});
+      return res;
+    }).catch(() => (nav ? c.match("index.html", { ignoreSearch: true }) : undefined).then((h) => h || Response.error()))))
   );
 });
 

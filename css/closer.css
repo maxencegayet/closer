@@ -46,6 +46,9 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:clip}
+/* ouverture : rien n'est montré avant le premier rendu complet (js/tete.js, js/demarrage.js) */
+html.boot{background:var(--bg)}
+html.boot body{visibility:hidden}
 /* la page ne doit jamais pouvoir glisser de côté sur iPhone (clip : sans casser les éléments collants) */
 @supports not (overflow-x:clip){html,body{overflow-x:hidden}}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.35;-webkit-font-smoothing:antialiased;overscroll-behavior:none}

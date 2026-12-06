@@ -67,7 +67,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 | `tests/push/` | Tests des fonctions `closer-push` (notifications) et `closer-cours` (emploi du temps) (faux Supabase, faux service de notifications, horloge réglable) |
 | `.github/workflows/tests.yml` | Lance les tests à chaque envoi sur GitHub (onglet Actions) |
 
-À chaque mise en ligne : changer `<meta name="closer-version">` dans `index.html` et le nom du cache `CACHE` dans `sw.js`.
+À chaque mise en ligne : changer `<meta name="closer-version">` dans `index.html` et `VERSION` dans `sw.js` (les deux identiques, vérifié par `tests/qualite.py`). Closer s'ouvre depuis la copie gardée sur l'appareil : sans ce changement, la nouvelle version n'arriverait jamais.
 
 ## Tests
 

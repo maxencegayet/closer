@@ -5,6 +5,10 @@ try{
   document.documentElement.dataset.theme=localStorage.getItem("closer-theme")||"light";
   var p0=localStorage.getItem("closer-palette");if(p0)document.documentElement.dataset.pal=p0;
 }catch(e){document.documentElement.dataset.theme="light";}
+/* ouverture en un seul temps : la page reste cachée (fond de l'univers seul) jusqu'au premier rendu complet
+   (js/demarrage.js retire « boot ») ; filet : affichée quoi qu'il arrive au bout de 3 s */
+document.documentElement.classList.add("boot");
+setTimeout(function(){document.documentElement.classList.remove("boot");},3000);
 
 /* Styles calculés (largeur d'une barre, couleurs d'un aperçu d'univers…) sans attribut style= :
    la politique de sécurité (style-src 'self') bloque les styles en ligne écrits dans le HTML, mais pas ceux posés
