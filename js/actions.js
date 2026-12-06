@@ -237,7 +237,6 @@ document.addEventListener("click",function(ev){
   if(act==="set-morning"){pushSetMorning(b.dataset.v);renderSheet();return;}
   if(act==="set-evening"){pushSetEvening(b.dataset.v).then(function(){if(sheet&&sheet.kind==="account"){renderSheet();var nb=$("sheet").querySelector('[data-act="set-evening"][aria-checked="true"]');if(nb)nb.focus();}});renderSheet();var eb=$("sheet").querySelector('[data-act="set-evening"][data-v="'+b.dataset.v+'"]');if(eb)eb.focus();return;}
   if(act==="set-push-test"){pushTest();return;}
-  if(act==="cal-add"||act==="cal-copy"||act==="cal-renew"){calAct(act);return;}
   if(act==="set-badge"){
     var pm=("Notification" in window)?Notification.permission:"";
     if(pm==="denied")return;
@@ -252,6 +251,8 @@ document.addEventListener("click",function(ev){
   if(act==="set-a2hs"||act==="set-news"||act==="set-remark"){if(act==="set-remark"){var rt=$("rm-txt");if(rt)remarkDraft=rt.value;}var k2=act==="set-a2hs"?"a2hs":act==="set-news"?"news":"remark";setOpen[k2]=!setOpen[k2];renderSheet();return;}
   if(act==="set-cours"){sheet={mode:"edit",kind:"cours",draft:{},back:true};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
   if(act==="cours-refresh"){coursRefresh(true);return;}
+  if(act==="cours-open"){openSheet({mode:"edit",kind:"cours",draft:{}},b);return;}
+  if(act==="jmode"){var jm=b.dataset.v==="edt"?"edt":"jour";if(state.jmode!==jm||jm==="edt"){state.jmode=jm;render();}var jb=$("jseg").querySelector('[data-v="'+jm+'"]');if(jb)jb.focus({preventScroll:true});return;}
   if(act==="cours-off"){coursSet("");sheet.draft={};renderSheet();showToast("Emploi du temps retiré de Closer.",true);return;}
   if(act==="set-pal"){sheet={mode:"edit",kind:"palette",draft:blankDraft(),back:true};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
   if(act==="pick-pal"){

@@ -30,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
   ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."],
@@ -58,7 +59,6 @@ var NEWS=[
   ["25 nov.","Brouillon : mise en forme du texte. Sélectionne un passage puis gras, italique, souligné, barré ou surligné (jaune, vert, bleu, rose, orange) avec la barre en bas. Sur ordinateur : ⌘ ou Ctrl + B, I, U ; + Maj + X pour barrer, + Maj + H pour surligner. Coller ne garde que le texte."],
   ["25 nov.","Brouillon : glisse une note vers la gauche pour la supprimer (« Annuler » la remet). Sur ordinateur, une corbeille apparaît au survol. Nouveau réglage « Toutes les options d'un coup » (Réglages › Préférences) : la fiche d'une tâche montre tout, sans passer par « Plus d'options »."],
   ["25 nov.","Correction : écrire dans le Brouillon en étant connecté ne crée plus de copies « (autre appareil) » à chaque mot. Les copies déjà créées peuvent être supprimées."],
-  ["24 nov.","Tes tâches dans Calendrier Apple : Réglages › Calendrier › « Ajouter à Calendrier », puis « S’abonner ». Une tâche avec une heure y figure à son heure (30 min), les autres sur toute la journée, les tâches répétées à chaque date. En lecture seule, mis à jour par l’iPhone en général en moins d’une heure."],
   ["24 nov.","Écris la date dans le titre : « Appeler la banque demain 14h », « Rendre le dossier lundi », « le 12 », « 3 déc. ». Closer la comprend et l'enlève du titre (touche « Ignorer » si ce n'était pas une date). Nouveau bouton « Ajouter et en saisir une autre » pour enchaîner plusieurs tâches. Et une note libre sur chaque tâche (détails, lien, adresse), dans « Plus d'options »."],
   ["24 nov.","Toucher un rappel ouvre simplement Closer sur le Jour."],
   ["24 nov.","Correction sur iPhone : dans la fiche, « Rappel à » et « Répéter » ne se chevauchent plus."],
@@ -204,15 +204,6 @@ function acHTML(){
     h+=sGroup("Notifications",nr,note);
   }
 
-  /* 3 ter. Calendrier : s'abonner à ses tâches depuis Calendrier Apple (ou un autre calendrier) */
-  if(acOn()&&SB&&SU&&AS.step!=="newpw"){
-    var cr=sRow("cal-add","cal","Ajouter à Calendrier",{sub:"Tes tâches datées dans l'app Calendrier",noChev:true})+
-      sRow("cal-copy","link","Copier le lien",{sub:"Pour un autre appareil, par exemple ton Mac",noChev:true})+
-      sRow("cal-renew","sync",calq?"Confirmer : changer le lien":"Changer le lien",{sub:calq?"Touche encore : l'ancien lien cessera de marcher":"Si tu l'as donné par erreur",noChev:true});
-    if(calShow&&calTok&&calFor===SU.id)cr+='<div class="sdetail"><label for="cal-link" class="sr">Lien du calendrier</label><input id="cal-link" class="callink" readonly value="'+esc(calLink())+'"></div>';
-    h+=sGroup("Calendrier",cr,"En lecture seule : une tâche modifiée dans Closer se met à jour dans Calendrier, en général en moins d'une heure. Toute personne qui a le lien voit tes tâches : garde-le pour toi.");
-  }
-
   /* 4. Écran d'accueil */
   if(!standalone()){
     var steps=isIOS()?["Touche le bouton Partager de Safari (le carré avec une flèche vers le haut).","Fais défiler et choisis « Sur l'écran d'accueil ».","Touche « Ajouter » : Closer s'ouvre alors comme une vraie appli, en plein écran."]
@@ -253,7 +244,7 @@ function acRefresh(){
   var dot=$("ac-dot");if(dot)dot.className="acdot"+(SU&&cst===1?" ok":SU&&cst===2?" err":"");
   if(sheet&&sheet.kind==="account"){var a=document.activeElement;if(!(a&&(a.id==="ac-em"||a.id==="ac-pw")))renderSheet();}
 }
-function acOpen(b){sbLoad();if(sheet&&sheet.kind==="account"){renderSheet();return;}acq=false;calq=false;if(sheet){sheet={mode:"edit",kind:"account",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}openSheet({mode:"edit",kind:"account",draft:{}},b||$("ac-btn"));}
+function acOpen(b){sbLoad();if(sheet&&sheet.kind==="account"){renderSheet();return;}acq=false;if(sheet){sheet={mode:"edit",kind:"account",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}openSheet({mode:"edit",kind:"account",draft:{}},b||$("ac-btn"));}
 function acVals(){var e=$("ac-em"),p=$("ac-pw");if(e)AS.email=e.value.trim();return {em:AS.email,pw:p?p.value:""};}
 function okEm(x){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);}
 function redir(){return location.origin+location.pathname;}
@@ -308,7 +299,7 @@ async function acAct(act,b){
     }else if(act==="ac-out"){
       if(syncTimer){clearTimeout(syncTimer);syncTimer=null;await syncNow();}
       try{await SB.auth.signOut({scope:"local"});}catch(e){}
-      SU=null;cst=0;SY={};calTok="";calShow=false;try{localStorage.removeItem(SK);}catch(e){}
+      SU=null;cst=0;SY={};try{localStorage.removeItem(SK);}catch(e){}
       AS={step:"login",email:"",msg:"Déconnecté : tes éléments restent sur cet appareil."};
     }else if(act==="ac-del"){
       if(!acq){acq=true;return renderSheet();}
@@ -316,7 +307,7 @@ async function acAct(act,b){
       var d=await SB.rpc("delete_my_account");
       if(d.error){AS.msg=errMsg(d.error);return renderSheet();}
       try{await SB.auth.signOut({scope:"local"});}catch(e){}
-      SU=null;cst=0;SY={};calTok="";calShow=false;try{localStorage.removeItem(SK);}catch(e){}
+      SU=null;cst=0;SY={};try{localStorage.removeItem(SK);}catch(e){}
       AS={step:"login",email:"",msg:"Compte supprimé. Tes éléments restent sur cet appareil."};
     }
   }catch(e){AS.msg=errMsg(e);}

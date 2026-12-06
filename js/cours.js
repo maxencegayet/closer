@@ -52,13 +52,13 @@ function coursSet(u){
   if(!u){coursKeep({u:"",at:0,ev:[]});render();}
 }
 // rafraîchit la fiche « Emploi du temps » si elle est ouverte
-function coursPaint(){if(typeof sheet!=="undefined"&&sheet&&sheet.kind==="cours")renderSheet();}
+function coursPaint(){if(typeof sheet!=="undefined"&&sheet&&sheet.kind==="cours")renderSheet();if(state.jmode==="edt")renderJour();}
 
 /* ---------- sur le Jour ---------- */
-function coursRow(x,past){
+function coursRow(x,past,cur){
   var tm=x.a?"Journée":esc(x.s||"")+(x.e?'<small>'+esc(x.e)+'</small>':"");
-  return '<div class="row crow'+(past?" past":"")+'"><span class="ctime">'+tm+'</span>'+
-    '<div class="body tline"><span class="title">'+esc(x.t)+'</span>'+(x.l?'<span class="side"><span class="sc">'+esc(x.l)+'</span></span>':"")+'</div></div>';
+  return '<div class="row crow'+(past?" past":"")+(cur?" now":"")+'"><span class="ctime">'+tm+'</span>'+
+    '<div class="body tline"><span class="title">'+(cur?'<span class="cnow">En cours</span>':"")+esc(x.t)+'</span>'+(x.l?'<span class="side"><span class="sc">'+esc(x.l)+'</span></span>':"")+'</div></div>';
 }
 function coursBlock(day){
   var l=coursFor(day);if(!l.length)return "";
@@ -77,8 +77,8 @@ function coursSub(){
 }
 function coursHTML(){
   var u=coursUrl(), c=coursCache(), mine=u&&c.u===hsh(u), dr=sheet.draft||{};
-  var h='<div class="sh-head"><button type="button" class="btn ghost small" data-act="ac-open">Retour</button><h2 id="sh-h">Emploi du temps</h2><span class="u-sp78"></span></div>'+
-    '<div class="hint u-mt0">Colle le lien iCal (.ics) de ton emploi du temps. Tes cours s\'affichent sur le Jour, à côté de tes tâches. Closer ne modifie rien dans ton calendrier.</div>'+
+  var h='<div class="sh-head">'+(sheet.back?'<button type="button" class="btn ghost small" data-act="ac-open">Retour</button>':'<button type="button" class="btn ghost small" data-act="close-sheet">Fermer</button>')+'<h2 id="sh-h">Emploi du temps</h2><span class="u-sp78"></span></div>'+
+    '<div class="hint u-mt0">Colle le lien iCal (.ics) de ton emploi du temps. Tes cours s\'affichent dans Jour › Emploi du temps, et dans ta journée à côté de tes tâches. Closer lit ton calendrier sans jamais le modifier.</div>'+
     '<div class="addcat"><input type="url" id="sh-cours" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… .ics" aria-label="Lien iCal de ton emploi du temps" value="'+esc(dr.url!==undefined?dr.url:u)+'">'+
     '<button type="submit" class="btn">'+(u?"Changer":"Ajouter")+'</button></div>';
   if(dr.msg)h+='<div class="acbox" role="alert">'+esc(dr.msg)+'</div>';
@@ -101,8 +101,65 @@ function coursSubmit(){
   sheet.draft={};
   if(v!==coursUrl())coursSet(v);
   renderSheet();
-  coursRefresh(true).then(function(ok){if(ok)showToast("Emploi du temps ajouté : tes cours sont sur le Jour.",true);});
+  coursRefresh(true).then(function(ok){if(!ok)return;
+    // 6 déc. : ajouté depuis le Jour, on ferme la fiche et on montre tout de suite la vue « Emploi du temps »
+    if(sheet&&sheet.kind==="cours"&&!sheet.back){state.jmode="edt";closeSheet();render();}
+    showToast("Emploi du temps ajouté : retrouve-le dans Jour › Emploi du temps.",true);});
 }
+/* ---------- Jour › Emploi du temps (6 déc., retour de Maxence : « une catégorie pour ne voir que mon emploi du temps ») ----------
+   Un sélecteur en haut du Jour : « Ma journée » (tâches, habitudes, et les cours du jour) ou « Emploi du temps » (les cours seuls).
+   Sans lien, la vue explique et ouvre la fiche d'ajout : c'est là qu'on découvre l'import, sans passer par les Réglages. */
+function edtOn(){return coursOn()&&state.jmode==="edt";}
+function jSeg(){
+  if(!coursOn())return "";
+  var m=state.jmode==="edt";
+  return '<div class="segc jseg" role="radiogroup" aria-label="Afficher">'+
+    '<button type="button" role="radio" aria-checked="'+!m+'" data-act="jmode" data-v="jour">Ma journée</button>'+
+    '<button type="button" role="radio" aria-checked="'+m+'" data-act="jmode" data-v="edt">Emploi du temps</button></div>';
+}
+function hmMin(x){var m=/^(\d\d):(\d\d)$/.exec(x||"");return m?+m[1]*60+ +m[2]:null;}
+function durTxt(n){var h=Math.floor(n/60),m=n%60;return h?h+" h"+(m?" "+String(m).padStart(2,"0"):""):m+" min";}
+function nowHM(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function coursReady(){var u=coursUrl(),c=coursCache();return !!u&&c.u===hsh(u)&&c.at>0;}
+// carte noire en mode emploi du temps : ce qui reste aujourd'hui et le prochain cours ; un autre jour : nombre et amplitude
+function edtHero(day){
+  var t=today(), l=coursFor(day), h='<div class="date">'+esc(cap(fmt(day,{weekday:"long",day:"numeric",month:"long"})))+'</div>';
+  if(!coursUrl())return h+'<div class="msg">Ton emploi du temps</div><div class="sub">Tes cours jour par jour, avec l\'heure et la salle, sans rien recopier.</div>';
+  if(!l.length)return h+'<div class="msg">'+(coursReady()?"Pas de cours":"Lecture…")+'</div><div class="sub">'+(coursReady()?(day===t?"Rien à l'emploi du temps aujourd'hui.":"Rien à l'emploi du temps ce jour-là."):"Tes cours arrivent dans un instant.")+'</div>';
+  var tm=l.filter(function(x){return !x.a&&x.s;}), first=tm[0], last=tm[tm.length-1];
+  var span=first?first.s+" – "+(last.e||last.s):"Toute la journée";
+  if(day===t){
+    var now=nowHM(), left=l.filter(function(x){return x.a||(x.e||x.s)>now;}), cur=tm.filter(function(x){return x.s<=now&&(x.e||x.s)>now;})[0], nx=tm.filter(function(x){return x.s>now;})[0];
+    if(!left.length)return h+'<div class="msg">Cours terminés</div><div class="sub">'+l.length+' cours aujourd\'hui. '+esc(cheer(t))+'</div>';
+    var info=cur?"En cours : "+cur.t+(cur.e?", jusqu'à "+cur.e:""):nx?"Prochain : "+nx.s+" · "+nx.t+(nx.l?" · "+nx.l:""):span;
+    return h+'<div class="count"><div class="num">'+left.length+'</div><div class="lbl">'+(left.length>1?"cours restants":"cours restant")+'<span>'+esc(first?"fin à "+(last.e||last.s):"aujourd'hui")+'</span></div></div><div class="sub">'+esc(info)+'</div>';
+  }
+  return h+'<div class="count"><div class="num">'+l.length+'</div><div class="lbl">cours<span>'+esc(span)+'</span></div></div>';
+}
+// la liste du jour : les cours dans l'ordre, les pauses entre deux cours, le cours en cours mis en avant
+function edtList(day){
+  if(!coursUrl())return '<div class="emptyst"><b>Ajoute ton emploi du temps</b><p>Colle le lien iCal (.ics) de ton école, de Google Agenda ou de Calendrier Apple. Tes cours s\'affichent ici et dans ta journée, et se mettent à jour tout seuls.</p>'+
+    '<button type="button" class="btn small" data-act="cours-open">Ajouter mon emploi du temps</button></div>';
+  var c=coursCache(), l=coursFor(day), t=today(), now=day===t?nowHM():"", rows="", prev=null;
+  l.forEach(function(x){
+    var ps=hmMin(x.s), pe=prev&&hmMin(prev.e||prev.s);
+    if(prev&&!x.a&&!prev.a&&ps!==null&&pe!==null&&ps-pe>=15)rows+='<div class="row cgap" aria-hidden="true"><span class="ctime"></span><span class="gap">Pause · '+durTxt(ps-pe)+'</span></div>';
+    var past=!!now&&!x.a&&(x.e||x.s)<=now, cur=!!now&&!x.a&&x.s<=now&&(x.e||x.s)>now;
+    rows+=coursRow(x,past,cur);
+    if(!x.a)prev=x;
+  });
+  var title=day===t?"Aujourd'hui":cap(fmt(day,{weekday:"long",day:"numeric",month:"long"}));
+  var h=l.length?block(title,l.length>1?l.length+" cours":"1 cours",rows):block(title,"",'<div class="empty">'+(coursReady()?"Pas de cours ce jour-là.":"Lecture de ton emploi du temps…")+'</div>');
+  if(c.u===hsh(coursUrl())&&c.err)h+='<div class="acbox" role="alert">'+esc(c.err)+'</div>';
+  var wk=weekStart(day), n=0, mins=0;
+  for(var i=0;i<7;i++)coursFor(shift(wk,i)).forEach(function(x){n++;var a=hmMin(x.s),b=hmMin(x.e);if(a!==null&&b!==null&&b>a)mins+=b-a;});
+  if(n)h+='<div class="edtweek">Semaine du '+esc(fmt(wk,{day:"numeric",month:"long"}))+' : '+n+' cours'+(mins?", "+durTxt(mins):"")+'</div>';
+  h+='<div class="edtfoot"><span role="status">'+esc(coursBusy?"Mise à jour…":c.at&&c.u===hsh(coursUrl())?"Mis à jour à "+hm(c.at):"")+'</span>'+
+    '<button type="button" class="chip quiet" data-act="cours-refresh"'+(coursBusy?" disabled":"")+'>Actualiser</button>'+
+    '<button type="button" class="chip quiet" data-act="cours-open">Réglages</button></div>';
+  return h;
+}
+
 // au lancement et au retour dans l'appli : relire si les cours ont plus de 6 h
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){coursRefresh(false);},1500);});
 setTimeout(function(){coursRefresh(false);},2500);

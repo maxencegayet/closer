@@ -16,6 +16,9 @@ function renderJour(){
   var tDone=tasks.filter(function(x){return x.d.done&&x.d.doneOn===t;});
   var rest=dRest.length+tRest.length, done=dDone.length+tDone.length, total=rest+done;
 
+  // 6 déc. : « Ma journée » ou « Emploi du temps » (les cours seuls, voir cours.js)
+  var edt=typeof edtOn==="function"&&edtOn();
+  $("jseg").innerHTML=typeof jSeg==="function"?jSeg():"";
   var h='<div class="date">'+esc(dateTxt)+'</div>';
   if(state.mode==="loading"){h+='<div class="msg">Chargement</div>';}
   else if(!total){h+='<div class="msg">Rien de prévu aujourd\'hui</div><div class="sub">'+(byKind("task").length||byKind("daily").length?"Touche le bouton + pour ajouter une tâche ou une habitude.":"Tes devoirs, tes tâches et tes habitudes au même endroit. Touche + pour commencer.")+'</div>';}
@@ -35,17 +38,19 @@ function renderJour(){
       h+='<div class="segs" role="img" aria-label="'+done+' sur '+total+' faites">'+segs+'</div>';
     }else h+='<div class="pbar" role="img" aria-label="'+done+' sur '+total+' faites"><i data-css="width:'+(done/total*100).toFixed(1)+'%"></i></div>';
   }
+  if(edt)h=edtHero(state.day);
   $("hero").innerHTML=h;
+  $("hero").classList.toggle("edt",edt);
   if(state.mode!=="loading")setBadge(rest);
-  if(prevDone!==null&&done>prevDone&&total&&total<=SEG_MAX&&!reduce.matches){
+  if(!edt&&prevDone!==null&&done>prevDone&&total&&total<=SEG_MAX&&!reduce.matches){
     var seg=$("hero").querySelectorAll(".segs i")[done-1];
     if(seg&&seg.animate)seg.animate([{transform:"scaleY(.35)",opacity:.35},{transform:"none",opacity:1}],{duration:260,easing:EASE});
   }
   var pb=$("hero").querySelector(".pbar i");
-  if(pb&&heroPct!==null&&pb.animate&&!reduce.matches&&Math.abs(heroPct-done/total)>0.001)
+  if(!edt&&pb&&heroPct!==null&&pb.animate&&!reduce.matches&&Math.abs(heroPct-done/total)>0.001)
     pb.animate([{width:(heroPct*100).toFixed(1)+"%"},{width:pb.style.width}],{duration:320,easing:EASE});
   // tout vient d'être fini : petit moment de fête (pas au chargement)
-  if(state.mode!=="loading"&&prevRest>0&&!rest&&total&&!reduce.matches&&$("hero").animate){
+  if(!edt&&state.mode!=="loading"&&prevRest>0&&!rest&&total&&!reduce.matches&&$("hero").animate){
     $("hero").animate([{transform:"scale(1)"},{transform:"scale(1.025)"},{transform:"scale(1)"}],{duration:420,easing:EASE});
     var mg=$("hero").querySelector(".msg");if(mg&&mg.animate)mg.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:320,easing:EASE});
   }
@@ -54,12 +59,12 @@ function renderJour(){
   // bande des jours : la semaine passée à gauche (en faisant glisser), aujourd'hui et les 6 suivants
   var w="";
   for(var k=-PAST_DAYS;k<7;k++){
-    var d=shift(t,k), past=k<0, c=past?doneOnDay(d).length:k===0?tRest.length:tasks.filter(function(x){return !x.d.done&&x.d.due===d;}).length;
+    var d=shift(t,k), past=k<0, c=edt?coursFor(d).length:past?doneOnDay(d).length:k===0?tRest.length:tasks.filter(function(x){return !x.d.done&&x.d.due===d;}).length;
     var dots="";for(var q=0;q<Math.min(c,3);q++)dots+="<i></i>";if(c>3)dots+="<b>+</b>";
-    w+='<button type="button" class="day'+(past?" past":"")+'" data-act="day" data-id="'+d+'" aria-pressed="'+(state.day===d)+'">'+
+    w+='<button type="button" class="day'+(past&&!edt?" past":"")+'" data-act="day" data-id="'+d+'" aria-pressed="'+(state.day===d)+'">'+
       '<span class="wd">'+esc(k===0?"auj.":fmt(d,{weekday:"short"}))+'</span><span class="dn">'+parse(d).getDate()+'</span><span class="ct" aria-hidden="true">'+dots+'</span>'+
       // lecteur d'écran : la date en entier et le nombre de tâches, après le texte visible (« nom visible » conservé)
-      '<span class="sr">, '+esc(fmt(d,{weekday:"long",day:"numeric",month:"long"}))+', '+(past?(c?c+(c>1?" faites":" faite"):"rien de coché"):(c?c+(c>1?" tâches":" tâche"):"rien de prévu"))+'</span></button>';
+      '<span class="sr">, '+esc(fmt(d,{weekday:"long",day:"numeric",month:"long"}))+', '+(edt?(c?c+" cours":"pas de cours"):past?(c?c+(c>1?" faites":" faite"):"rien de coché"):(c?c+(c>1?" tâches":" tâche"):"rien de prévu"))+'</span></button>';
   }
   var wk0=$("week"), sl=wk0.scrollLeft;
   wk0.innerHTML=w;
@@ -68,6 +73,7 @@ function renderJour(){
   else wk0.scrollLeft=sl;
 
   var html="";
+  if(edt){$("l-jour").innerHTML=edtList(state.day);return;}
   if(state.day===t){
     // 2 déc. (audit n° 5) : « Premiers pas » passe sous la liste du jour dès qu'il y a quelque chose à faire,
     // pour que la première tâche se voie sans faire défiler
