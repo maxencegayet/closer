@@ -72,7 +72,7 @@ function renderJour(){
     // 2 déc. (audit n° 5) : « Premiers pas » passe sous la liste du jour dès qu'il y a quelque chose à faire,
     // pour que la première tâche se voie sans faire défiler
     var onb=onboardCard(), onbTop=!total;
-    html+=(onbTop?onb:"")+recapCard();
+    html+=(onbTop?onb:"")+recapCard()+coursBlock(t);
     var wk=byKind("weekly").sort(function(a,b){return (weekCount(a.d)>=(a.d.target||1)?1:0)-(weekCount(b.d)>=(b.d.target||1)?1:0);});
     var hasHab=dRest.length||wk.length;
     // les retards à part, repliables, avec un geste pour tout reporter ; la journée reste lisible en dessous
@@ -94,12 +94,14 @@ function renderJour(){
     if(und.length)html+=foldBlock("jour:undated","Sans date, à caser",und.length,und.map(function(x){return taskRow(x,true);}).join(""));
     if(done)html+=block("Fait aujourd'hui",done,dDone.map(dailyRow).concat(tDone.map(function(x){return taskRow(x,true);})).join(""));
   }else if(state.day<t){
+    html+=coursBlock(state.day);
     // un jour passé : ce qui a été fait ce jour-là, et ce qui était prévu sans être fait
     var pd=state.day, got=doneOnDay(pd), miss=tasks.filter(function(x){return !x.d.done&&x.d.due===pd;}).sort(sortTasks);
     html+=block(cap(fmt(pd,{weekday:"long",day:"numeric",month:"long"})),got.length?got.length+(got.length>1?" faites":" faite"):"",
       got.length?got.map(function(x){return x.d.kind==="task"?taskRow(x,true):pastHabRow(x);}).join(""):'<div class="empty">Rien de coché ce jour-là.</div>');
     if(miss.length)html+=block("Prévu, pas encore fait",miss.length,miss.map(function(x){return taskRow(x,true);}).join(""),"late");
   }else{
+    html+=coursBlock(state.day);
     var day=tasks.filter(function(x){return x.d.due===state.day;}).sort(function(a,b){return (a.d.done?1:0)-(b.d.done?1:0)||sortTasks(a,b);});
     html+=block(fmt(state.day,{weekday:"long",day:"numeric",month:"long"}),day.filter(function(x){return !x.d.done;}).length||"",
       day.length?day.map(function(x){return taskRow(x,true);}).join(""):'<div class="empty">Rien de prévu ce jour-là. Touche + pour y ajouter quelque chose.</div>');

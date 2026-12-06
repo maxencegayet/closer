@@ -132,6 +132,7 @@ function renderSheetBody(){
   var k=sheet.kind, dr=sheet.draft, isNew=sheet.mode==="new", h="";
   if(k==="account"){$("sheet").innerHTML=acHTML();return;}
   if(k==="palette"){$("sheet").innerHTML=palHTML();return;}
+  if(k==="cours"){$("sheet").innerHTML=coursHTML();return;}
   if(k==="trash"){$("sheet").innerHTML=trashHTML(dr);return;}
   if(k==="backup"){
     var last="";try{last=localStorage.getItem("closer-last-export")||"";}catch(e){}
@@ -237,6 +238,7 @@ function saveSheet(){
     if(sheet.forNote){var fd=get(sheet.forNote);if(fd){fd.folder=fn;save(sheet.forNote,fd);}closeSheet();return;}
     renderSheet();$("sh-nfname").focus();return;
   }
+  if(sheet.kind==="cours"){coursSubmit();return;}
   if(sheet.kind==="cats"){
     var ce=$("sh-catname"), cn=cleanCat(ce.value);
     if(!cn){ce.focus();return;}

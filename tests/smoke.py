@@ -314,7 +314,7 @@ with sync_playwright() as p:
     check('« Une remarque ? » vide : rien n\'est envoyé', len(REMARKS) == 1)
     pa.click('#sheet [data-act="set-remark"]'); pa.wait_for_timeout(150)
     pa.click('#sheet [data-act="set-news"]'); pa.wait_for_timeout(150)
-    check('Réglages : « Quoi de neuf » se déplie', 'Récemment supprimés' in pa.inner_text('#sheet .news') and pa.evaluate("document.querySelectorAll('#sheet .news li').length") == 10)
+    check('Réglages : « Quoi de neuf » se déplie', pa.evaluate("NEWS[0][1]").split(' : ')[0] in pa.inner_text('#sheet .news') and pa.evaluate("document.querySelectorAll('#sheet .news li').length") == 10)
     pa.click('#sheet [data-act="set-cats"]'); pa.wait_for_timeout(200)
     check('Réglages › Catégories, puis « Retour »', 'Catégories' in pa.inner_text('#sh-h'))
     pa.click('#sheet [data-act="ac-open"]'); pa.wait_for_timeout(200)
@@ -769,6 +769,52 @@ with sync_playwright() as p:
     pg.tap('#ph-view [data-act="pv-sizes"]'); pg.wait_for_timeout(150)
     check('plein écran : boutons et tailles tiennent dans la largeur de l\'iPhone', pg.evaluate("[...document.querySelectorAll('#ph-view button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth})"))
     check('zoom photo : aucune erreur', not errs, errs)
+    c.close()
+
+    # 6 déc. : emploi du temps importé (lien iCal lu par la fonction closer-cours), cours en lecture seule sur le Jour
+    COURS_REQ = []
+    def cours_route(r):
+        COURS_REQ.append(json.loads(r.request.post_data or '{}'))
+        u = COURS_REQ[-1].get('url', '')
+        if 'pasuncal' in u: return r.fulfill(status=422, content_type='application/json', body='{"error":"x"}')
+        import datetime as _dt
+        t = _dt.date.today(); d0 = t.isoformat(); d1 = (t + _dt.timedelta(days=1)).isoformat()
+        r.fulfill(status=200, content_type='application/json', body=json.dumps({'n': 3, 'cours': [
+            {'d': d0, 's': '00:00', 'e': '00:01', 't': 'Accueil matinal'},
+            {'d': d0, 's': '23:58', 'e': '23:59', 't': 'Finance <b>', 'l': 'Salle A201'},
+            {'d': d1, 's': '09:00', 'e': '10:30', 't': 'Marketing'}]}))
+    c, pg, errs = device()
+    c.route(SB + '/functions/v1/closer-cours', cours_route)
+    pg.evaluate("""()=>{const t=new Date(),z=n=>String(n).padStart(2,'0'),d=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());
+      localStorage.setItem('cap-items-v1',JSON.stringify([['a',{kind:'task',title:'Rendre le cas',cat:'Perso',due:d,done:false,created:1}]]));}""")
+    pg.reload(); pg.wait_for_timeout(600)
+    hero0 = pg.inner_text('#hero .num')
+    open_account(pg); pg.wait_for_timeout(300)
+    check('Réglages : ligne « Emploi du temps »', pg.is_visible('#sheet [data-act="set-cours"]'))
+    pg.click('#sheet [data-act="set-cours"]'); pg.wait_for_timeout(200)
+    pg.fill('#sh-cours', 'ftp://nimporte'); pg.press('#sh-cours', 'Enter'); pg.wait_for_timeout(200)
+    check('lien qui ne convient pas : message, rien d\'envoyé', 'ne convient pas' in pg.inner_text('#sheet') and not COURS_REQ)
+    pg.fill('#sh-cours', 'webcal://ecole.example/edt.ics'); pg.press('#sh-cours', 'Enter'); pg.wait_for_timeout(800)
+    check('lien envoyé à la fonction en https, avec le fuseau', COURS_REQ and COURS_REQ[-1]['url'] == 'https://ecole.example/edt.ics' and COURS_REQ[-1].get('tz') == 'Europe/Paris', COURS_REQ)
+    check('lien rangé dans les préférences (suit le compte)', pg.evaluate("prefs().cours") == 'https://ecole.example/edt.ics')
+    check('fiche : nombre de cours à venir et heure de mise à jour', 'mis à jour' in pg.inner_text('#sheet'))
+    pg.click('#sheet [data-act="ac-open"]'); pg.wait_for_timeout(200); pg.click('#sheet [data-act="close-sheet"]'); pg.wait_for_timeout(450)
+    jour = pg.inner_text('#l-jour')
+    check('Jour : bloc « Cours » avec heure, titre et salle', 'Cours' in pg.eval_on_selector_all('#l-jour .sh h2', 'e=>e.map(x=>x.textContent)') and '23:58' in jour and 'Salle A201' in jour)
+    check('titre de cours échappé (pas de HTML injecté)', 'Finance <b>' in jour and not pg.query_selector('#l-jour .crow b'))
+    check('cours déjà passé grisé, compteur « 1 sur 2 »', pg.eval_on_selector_all('#l-jour .crow', 'e=>e.map(x=>x.classList.contains("past"))') == [True, False] and '1 sur 2' in jour)
+    check('les cours ne changent pas la carte noire', pg.inner_text('#hero .num') == hero0)
+    check('les tâches restent sous les cours', pg.query_selector('#l-jour .row:not(.crow)') is not None)
+    pg.click('#week .day >> nth=8'); pg.wait_for_timeout(300)
+    check('demain : ses cours', 'Marketing' in pg.inner_text('#l-jour') and '10:30' in pg.inner_text('#l-jour'))
+    pg.reload(); pg.wait_for_timeout(700)
+    check('après rechargement : cours gardés, pas de nouvelle lecture (moins de 6 h)', len(COURS_REQ) == 1 and 'Salle A201' in pg.inner_text('#l-jour'))
+    open_account(pg); pg.click('#sheet [data-act="set-cours"]'); pg.wait_for_timeout(200)
+    pg.fill('#sh-cours', 'https://ecole.example/pasuncal'); pg.press('#sh-cours', 'Enter'); pg.wait_for_timeout(700)
+    check('lien qui ne donne pas un calendrier : message clair', 'pas un calendrier' in pg.inner_text('#sheet'))
+    pg.click('#sheet [data-act="cours-off"]'); pg.wait_for_timeout(300)
+    check('« Retirer » : plus de lien ni de cours', pg.evaluate("prefs().cours===undefined&&coursFor(today()).length===0"))
+    check('emploi du temps : aucune erreur', not errs, errs)
     c.close()
 
     # 7 quater ter. Brouillon sur ordinateur : « Faire le tri » (cocher puis supprimer, avec « Annuler ») ; plus de corbeille au survol

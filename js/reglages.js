@@ -30,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
   ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."],
   ["2 déc.","Photo en plein écran : les boutons tiennent dans l'écran de l'iPhone et le fond est noir, la note ne se voit plus derrière."],
@@ -173,6 +174,7 @@ function acHTML(){
   var th=themeChoice();
   rows+='<div class="srow segrow">'+sIcon("theme")+'<span class="sl">Apparence</span><span class="segc" role="radiogroup" aria-label="Apparence">'+
     [["light","Clair"],["dark","Sombre"],["auto","Auto"]].map(function(o){return '<button type="button" role="radio" aria-checked="'+(th===o[0])+'" data-act="set-theme" data-v="'+o[0]+'"'+(o[0]==="auto"?' aria-label="Auto, comme le téléphone"':"")+'>'+o[1]+'</button>';}).join("")+'</span></div>';
+  if(typeof coursOn==="function"&&coursOn())rows+=sRow("set-cours","cal","Emploi du temps",{sub:coursSub()});
   rows+=sRow("set-pal","pal","Univers",{val:palInfo(palChoice())[1]});
   rows+=sRow("set-fx","fx","Son et vibration",{sub:"Quand tu enregistres une tâche",sw:!fxOff()});
   rows+=sRow("set-allopts","opts","Toutes les options d'un coup",{sub:"Dans la fiche d'une tâche, sans passer par « Plus d'options »",sw:allOpts()});
