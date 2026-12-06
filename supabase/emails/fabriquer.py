@@ -1,4 +1,4 @@
-"""Fabrique les 4 e-mails de connexion de Closer (Supabase › Authentication › Emails › Templates).
+"""Fabrique les 5 e-mails de connexion de Closer (Supabase › Authentication › Emails › Templates).
 
 Lancer depuis la racine du dépôt :  python3 supabase/emails/fabriquer.py
 Écrit un fichier .html par e-mail dans supabase/emails/, à coller tel quel dans Supabase (onglet « Source »).
@@ -10,6 +10,10 @@ passait sur deux lignes et le fond noir se coupait en deux morceaux qui déborda
 - largeur fluide (100 %, au plus 480 px), aucun élément à largeur fixe : rien ne peut déborder ;
 - lien de secours coupé n'importe où (les liens Supabase sont très longs) ;
 - thème clair imposé (sinon Mail sur iPhone inverse les couleurs à sa façon en mode sombre).
+
+Connexion par code (déc. 2026) : « Confirm signup » et « Magic Link » montrent le code à 6 chiffres ({{ .Token }}).
+Dans l'appli installée sur iPhone, un lien s'ouvrirait dans Safari et non dans Closer : le code, lui, se tape dans Closer.
+Supabase envoie « Confirm signup » à une adresse inconnue (le compte est créé) et « Magic Link » à un compte existant.
 """
 import os
 
@@ -24,7 +28,7 @@ def page(titre_onglet, pre, titre, texte, bouton=None, apres=None, code=None, pi
 <a href="{{{{ .ConfirmationURL }}}}" target="_blank" style="display:block;padding:15px 24px;font-family:{FONT};font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px;text-align:center">{bouton}</a>
 </td></tr></table>'''
     if code:
-        btn = f'''<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
+        btn = (btn + '\n<p style="margin:16px 0 6px;font-family:' + FONT + ';font-size:14px;line-height:20px;color:#6b6f76">Ou saisis ce code dans Closer&nbsp;:</p>\n' if bouton else '') + f'''<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
 <tr><td bgcolor="#f2f3f5" style="border-radius:14px;background:#f2f3f5;padding:14px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;line-height:32px;font-weight:700;letter-spacing:6px;color:#000000">{{{{ .Token }}}}</td></tr></table>'''
     secours = ""
     if bouton:
@@ -71,11 +75,17 @@ EMAILS = {
         apres="Ensuite, connecte-toi dans Closer avec ce nouveau mot de passe.",
         pied="Ce n'est pas toi&nbsp;? Ignore cet e-mail&nbsp;: ton mot de passe actuel reste valable."),
     'confirmation.html': page(
-        "Confirme ton adresse", "Plus qu'une étape pour activer ton compte Closer.",
+        "Bienvenue dans Closer", "Ton code pour activer ton compte Closer : {{ .Token }}",
         "Bienvenue dans Closer",
         "Plus qu'une étape&nbsp;: confirme ton adresse e-mail pour activer ton compte et retrouver tes éléments sur tous tes appareils.",
-        bouton="Confirmer mon adresse",
+        bouton="Confirmer mon adresse", code=True,
         pied="Tu n'as pas créé de compte Closer&nbsp;? Ignore cet e-mail, rien ne sera activé."),
+    'lien-magique.html': page(
+        "Ton code Closer", "Ton code de connexion à Closer : {{ .Token }}",
+        "Ton code de connexion",
+        "Saisis ce code dans Closer pour te connecter. Il ne sert qu'une fois et expire au bout d'une heure.",
+        code=True, bouton="Me connecter",
+        pied="Tu n'as pas demandé à te connecter&nbsp;? Ignore cet e-mail&nbsp;: personne ne peut entrer sans ce code."),
     'changement-adresse.html': page(
         "Confirme ta nouvelle adresse", "Confirme ta nouvelle adresse e-mail pour Closer.",
         "Nouvelle adresse e-mail",

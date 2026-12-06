@@ -50,6 +50,9 @@ export function createClient(){
     async signUp(a){return call('signup',a);},
     async signOut(){localStorage.removeItem('closer-auth');cbs.forEach(f=>f('SIGNED_OUT',null));return {error:null};},
     async refreshSession(){window.__refreshed=(window.__refreshed||0)+1;return {data:{session:JSON.parse(localStorage.getItem('closer-auth')||'null')}};},
+    async signInWithOtp(a){window.__otp=a;return call('otp',a);},
+    async verifyOtp(a){const r=await call('verify',a);if(r.error)return r;const s={user:r.user};localStorage.setItem('closer-auth',JSON.stringify(s));setTimeout(()=>cbs.forEach(f=>f('SIGNED_IN',s)));return {data:{user:r.user,session:s},error:null};},
+    async signInWithOAuth(a){window.__oauth=a;return {data:{},error:null};},
     async resetPasswordForEmail(){return {error:null};}, async resend(){return {error:null};}, async updateUser(){return {error:null};}
   };
   function from(){const q={};const b={select(){return b;},gt(c,v){q.gt=v;return b;},order(){return b;},
@@ -60,6 +63,8 @@ export function createClient(){
 }
 """
 USERS, ROWS, EVENTS, ICS = {}, {}, [], {}
+PROVS = {'google': False, 'apple': False}   # fournisseurs activés dans le faux Supabase (/auth/v1/settings)
+OTPS = {}
 REMARKS, REM = [], [201]
 ERRS = []   # erreurs remontées (table closer_errors)
 FAIL = {'jwt': 0}
@@ -72,6 +77,16 @@ def srv(op, raw):
             return json.dumps({'data': {'user': {'identities': []}, 'session': None}, 'error': None})
         USERS[a['email']] = {'pw': a['password'], 'id': 'u-' + str(len(USERS) + 1), 'conf': True}
         return json.dumps({'data': {'user': {'identities': [{}]}, 'session': None}, 'error': None})
+    if op == 'otp':
+        OTPS[a['email']] = '123456'
+        return json.dumps({'data': {}, 'error': None})
+    if op == 'verify':
+        if OTPS.get(a['email']) != a['token']:
+            return json.dumps({'error': {'message': 'Token has expired or is invalid'}})
+        del OTPS[a['email']]
+        if a['email'] not in USERS:
+            USERS[a['email']] = {'pw': None, 'id': 'u-' + str(len(USERS) + 1), 'conf': True}
+        return json.dumps({'user': {'id': USERS[a['email']]['id'], 'email': a['email']}})
     if op == 'login':
         u = USERS.get(a['email'])
         if not u or u['pw'] != a['password']:
@@ -127,6 +142,7 @@ with sync_playwright() as p:
         c.route('**/vendor/supabase-js-*.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK_JS))
         c.route(SB + '/rest/v1/closer_events', lambda r: (EVENTS.extend(json.loads(r.request.post_data or '[]')), r.fulfill(status=201, body='')))
         c.route(SB + '/rest/v1/closer_remarks', lambda r: (REMARKS.extend(json.loads(r.request.post_data or '[]')), r.fulfill(status=REM[0], body='')))
+        c.route(SB + '/auth/v1/settings', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'external': dict(PROVS, email=True)})))
         c.route(SB + '/rest/v1/closer_errors', lambda r: (ERRS.extend(json.loads(r.request.post_data or '[]')), r.fulfill(status=201, body='')))
         if appv_online:
             def page_route(r):
@@ -163,6 +179,7 @@ with sync_playwright() as p:
     def login(pg, email, pw):
         open_account(pg)
         if pg.query_selector('#sheet [data-act="ac-form"]'): pg.click('#sheet [data-act="ac-form"]'); pg.wait_for_timeout(150)
+        if pg.query_selector('#sheet [data-act="ac-topw"]'): pg.click('#sheet [data-act="ac-topw"]'); pg.wait_for_timeout(150)
         pg.fill('#ac-em', email)
         pg.fill('#ac-pw', pw)
         pg.press('#ac-pw', 'Enter')
@@ -192,7 +209,11 @@ with sync_playwright() as p:
     open_account(pa)
     pa.wait_for_timeout(300)
     check('ouvrir les Réglages charge la bibliothèque Supabase', pa.evaluate("SB!==null"))
-    check('Réglages sans compte : deux lignes, pas de formulaire', pa.query_selector('#sheet [data-act="ac-form"]') and pa.query_selector('#sheet [data-act="ac-tosignup"]') and not pa.query_selector('#ac-em'))
+    check('Réglages sans compte : une ligne, pas de formulaire', pa.query_selector('#sheet [data-act="ac-form"]') and not pa.query_selector('#ac-em'))
+    check('fournisseurs pas activés : ni Google ni Apple', 'Google' not in pa.inner_text('#sheet') and not pa.query_selector('[data-act="ac-oauth"]'))
+    pa.click('[data-act="ac-form"]'); pa.wait_for_timeout(150)
+    check('connexion : e-mail et « Recevoir un code » d\'abord, sans mot de passe', pa.query_selector('#ac-em') and not pa.query_selector('#ac-pw') and 'Recevoir un code' in pa.inner_text('#sheet'))
+    pa.click('[data-act="ac-topw"]'); pa.wait_for_timeout(150)
     pa.click('[data-act="ac-tosignup"]')
     pa.fill('#ac-em', 'max@test.fr'); pa.fill('#ac-pw', 'faible')
     pa.press('#ac-pw', 'Enter'); pa.wait_for_timeout(200)
@@ -211,6 +232,39 @@ with sync_playwright() as p:
     lp.goto(URL + '#access_token=x&type=recovery'); lp.reload(); lp.wait_for_timeout(700)
     check('lien reçu par e-mail : bibliothèque chargée sans ouvrir les Réglages', lp.evaluate("SB!==null"))
     lc.close()
+
+    # 2 bis. Connexion sans mot de passe : code par e-mail (nouveau compte et compte existant), Google, lien périmé
+    oc, op_, oe = device()
+    open_account(op_); op_.click('[data-act="ac-form"]'); op_.wait_for_timeout(150)
+    op_.fill('#ac-em', 'lea@test.fr'); op_.press('#ac-em', 'Enter'); op_.wait_for_timeout(400)
+    check('code : demandé avec création du compte si besoin', op_.evaluate("window.__otp&&window.__otp.email==='lea@test.fr'&&window.__otp.options.shouldCreateUser===true"))
+    check('code : champ du code affiché, adresse rappelée', op_.query_selector('#ac-code') and 'lea@test.fr' in op_.inner_text('#sheet') and op_.get_attribute('#ac-code', 'autocomplete') == 'one-time-code')
+    op_.fill('#ac-code', '000000'); op_.press('#ac-code', 'Enter'); op_.wait_for_timeout(400)
+    check('code faux : message clair', 'Code incorrect ou expiré' in op_.inner_text('#sheet'))
+    op_.fill('#ac-code', '123 456'); op_.press('#ac-code', 'Enter'); op_.wait_for_timeout(1200)
+    check('bon code (espaces ignorés) : nouveau compte créé et connecté', 'Connecté' in op_.inner_text('#sheet') and 'lea@test.fr' in USERS)
+    oc.close()
+    oc, op_, oe = device()
+    open_account(op_); op_.click('[data-act="ac-form"]'); op_.wait_for_timeout(150)
+    op_.fill('#ac-em', 'max@test.fr'); op_.press('#ac-em', 'Enter'); op_.wait_for_timeout(400)
+    op_.fill('#ac-code', '123456'); op_.press('#ac-code', 'Enter'); op_.wait_for_timeout(1500)
+    check('code sur un compte existant (créé avec mot de passe) : ses tâches arrivent', 'Connecté' in op_.inner_text('#sheet') and items(op_) == ['Appeler le banquier', 'Réviser la compta'])
+    check('connexion par code : aucune erreur', not oe)
+    oc.close()
+    PROVS['google'] = True
+    oc, op_, oe = device()
+    open_account(op_); op_.wait_for_timeout(300)
+    check('Google activé dans Supabase : annoncé sur la ligne de connexion', 'Google' in op_.inner_text('#sheet'))
+    op_.click('[data-act="ac-form"]'); op_.wait_for_timeout(150)
+    check('bouton « Continuer avec Google », pas de bouton Apple', op_.query_selector('[data-act="ac-oauth"][data-v="google"]') and not op_.query_selector('[data-v="apple"]'))
+    op_.click('[data-act="ac-oauth"][data-v="google"]'); op_.wait_for_timeout(200)
+    check('Google : redirection demandée vers Closer', op_.evaluate("window.__oauth.provider==='google'&&window.__oauth.options.redirectTo===location.origin+location.pathname"))
+    oc.close()
+    PROVS['google'] = False
+    oc, op_, oe = device()
+    op_.goto(URL + '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'); op_.reload(); op_.wait_for_timeout(900)
+    check('lien d\'e-mail périmé : Réglages ouverts avec un message clair', 'a expiré' in op_.inner_text('#sheet') and op_.query_selector('#ac-em'))
+    oc.close()
 
     # 3. Appareil B (neuf) : connexion -> récupère tout ; modifie et supprime
     bb, pb, eb = device()

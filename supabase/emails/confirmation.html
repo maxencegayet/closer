@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
 <meta name="x-apple-disable-message-reformatting">
-<title>Confirme ton adresse</title>
+<title>Bienvenue dans Closer</title>
 </head>
 <body style="margin:0;padding:0;background:#f2f3f5;-webkit-text-size-adjust:100%;text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f2f3f5">Plus qu'une étape pour activer ton compte Closer.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f2f3f5">Ton code pour activer ton compte Closer : {{ .Token }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f3f5" style="background:#f2f3f5">
 <tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;width:100%">
@@ -21,6 +21,9 @@
 <tr><td bgcolor="#000000" style="border-radius:14px;background:#000000">
 <a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:15px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px;text-align:center">Confirmer mon adresse</a>
 </td></tr></table>
+<p style="margin:16px 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#6b6f76">Ou saisis ce code dans Closer&nbsp;:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
+<tr><td bgcolor="#f2f3f5" style="border-radius:14px;background:#f2f3f5;padding:14px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;line-height:32px;font-weight:700;letter-spacing:6px;color:#000000">{{ .Token }}</td></tr></table>
 
 <p style="margin:20px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;color:#6b6f76">Le bouton ne marche pas&nbsp;? Copie ce lien dans ton navigateur&nbsp;:<br>
 <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#6b6f76;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere">{{ .ConfirmationURL }}</a></p>
