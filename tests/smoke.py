@@ -1233,7 +1233,7 @@ with sync_playwright() as p:
       localStorage.setItem(LS_KEY,JSON.stringify([...state.items]));render();}""", T0)
     check('série gardée entre deux jours prévus', pg.evaluate("streakOf(state.items.get('hs'))") == 2)
     pg.click('#v-jour .check[data-id="hs"]'); pg.wait_for_timeout(300)
-    check('cocher prolonge la série : « 3 fois de suite »', pg.evaluate("state.items.get('hs').streak") == 3 and '3 fois de suite' in pg.inner_text('#v-jour'))
+    check('cocher prolonge la série : « 3 fois de suite »', pg.evaluate("state.items.get('hs').streak") == 3 and '3 fois de suite' in pg.text_content('#v-jour'))   # text_content : WebKit ne met pas dans innerText les rangées hors écran (content-visibility)
     # grille par semaine et record (n° 22, 26)
     pg.evaluate("""(t)=>{const ws=weekStart(t);state.items=new Map();
       state.items.set('w1',{kind:'weekly',title:'Muscu',target:3,dones:[shift(ws,-14),shift(ws,-7),shift(ws,-6),shift(ws,-5),t],created:1});
