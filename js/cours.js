@@ -38,7 +38,11 @@ function coursRefresh(force){
     .then(function(x){
       coursBusy=false;
       if(coursUrl()!==u)return false;   // lien changé pendant la lecture
-      if(x.ok&&Array.isArray(x.j.cours)){coursKeep({u:h,at:Date.now(),ev:x.j.cours.slice(0,3000)});render();coursPaint();return true;}
+      if(x.ok&&Array.isArray(x.j.cours)){
+        var ev=x.j.cours.slice(0,3000), chg=typeof coursDiff==="function"?coursDiff(c.u===h&&c.at?c:null,ev):{};
+        coursKeep({u:h,at:Date.now(),ev:ev,chg:chg.all||{}});render();coursPaint();
+        if(chg.fresh&&chg.fresh.length&&typeof coursChgToast==="function")coursChgToast(chg.fresh);
+        return true;}
       var msg=x.status===422?"Ce lien ne donne pas un calendrier. Vérifie que c'est bien le lien iCal (.ics).":x.status===400?"Lien refusé : il doit commencer par https:// ou webcal://.":"Impossible de lire ton emploi du temps pour le moment.";
       coursKeep(Object.assign({},c.u===h?c:{u:h,at:0,ev:[]},{err:msg,errAt:Date.now()}));coursPaint();return false;
     },function(e){
@@ -55,17 +59,21 @@ function coursSet(u){
 function coursPaint(){if(typeof sheet!=="undefined"&&sheet&&sheet.kind==="cours")renderSheet();if(state.jmode==="edt")renderJour();}
 
 /* ---------- sur le Jour ---------- */
-function coursRow(x,past,cur){
+function coursRow(x,day,i,past,cur){
   var tm=x.a?"Journée":esc(x.s||"")+(x.e?'<small>'+esc(x.e)+'</small>':"");
-  return '<div class="row crow'+(past?" past":"")+(cur?" now":"")+'"><span class="ctime">'+tm+'</span>'+
-    '<div class="body tline"><span class="title">'+(cur?'<span class="cnow">En cours</span>':"")+esc(x.t)+'</span>'+(x.l?'<span class="side"><span class="sc">'+esc(x.l)+'</span></span>':"")+'</div></div>';
+  var tag=cur?'<span class="cnow">En cours</span>':x.k==="mod"?'<span class="ctag">Modifié</span>':x.k==="new"?'<span class="ctag">Nouveau</span>':x.k==="del"?'<span class="ctag del">Annulé</span>':"";
+  var hw=typeof coursHw==="function"?coursHw(x,day):0;
+  return '<div class="row crow'+(past?" past":"")+(cur?" now":"")+(x.k==="del"?" gone":"")+'"><span class="ctime">'+tm+'</span>'+
+    '<button type="button" class="body tline" data-act="cours-info" data-id="'+esc(day)+'" data-i="'+i+'"><span class="title">'+tag+'<span class="ct-t">'+esc(x.t)+'</span>'+
+    (hw?'<small class="chw">'+hw+(hw>1?" devoirs à rendre":" devoir à rendre")+'</small>':"")+'</span>'+
+    (x.l?'<span class="side"><span class="sc">'+esc(x.l)+'</span></span>':"")+'<span class="sr">. Détails du cours</span></button></div>';
 }
 function coursBlock(day){
-  var l=coursFor(day);if(!l.length)return "";
+  var l=coursDay(day);if(!l.length)return "";
   var now="";if(day===today()){var d=new Date();now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
-  var left=l.filter(function(x){return !now||x.a||(x.e||x.s)>now;}).length;
-  return foldBlock("jour:cours","Cours",day===today()&&left!==l.length?left+" sur "+l.length:l.length,
-    l.map(function(x){return coursRow(x,!!now&&!x.a&&(x.e||x.s)<=now);}).join(""));
+  var left=l.filter(function(x){return x.k!=="del"&&(!now||x.a||(x.e||x.s)>now);}).length, tot=l.filter(function(x){return x.k!=="del";}).length;
+  return foldBlock("jour:cours","Cours",day===today()&&left!==tot?left+" sur "+tot:tot,
+    l.map(function(x,i){return coursRow(x,day,i,!!now&&!x.a&&(x.e||x.s)<=now);}).join(""));
 }
 
 /* ---------- Réglages › Emploi du temps ---------- */
@@ -86,7 +94,8 @@ function coursHTML(){
     var st=coursBusy?"Lecture de ton emploi du temps…":mine&&c.err?c.err:mine&&c.at?coursSub()+" · mis à jour à "+hm(c.at):"Lecture de ton emploi du temps…";
     h+='<div class="hint u-mt0" role="status">'+esc(st)+'</div>'+
       '<div class="stack"><button type="button" class="btn ghost" data-act="cours-refresh"'+(coursBusy?" disabled":"")+'>Actualiser maintenant</button>'+
-      '<button type="button" class="btn ghost danger" data-act="cours-off">Retirer l\'emploi du temps</button></div>';
+      '<button type="button" class="btn ghost danger" data-act="cours-off">Retirer l\'emploi du temps</button></div>'+
+      (typeof coursRapHTML==="function"?coursRapHTML():"");
   }
   h+='<details class="hint"><summary>Où trouver ce lien ?</summary>'+
     '<p><b>École</b> : dans ton emploi du temps en ligne, cherche « Exporter », « iCal », « S\'abonner » ou « Synchroniser », puis copie le lien.</p>'+
@@ -140,16 +149,18 @@ function edtHero(day){
 function edtList(day){
   if(!coursUrl())return '<div class="emptyst"><b>Ajoute ton emploi du temps</b><p>Colle le lien iCal (.ics) de ton école, de Google Agenda ou de Calendrier Apple. Tes cours s\'affichent ici et dans ta journée, et se mettent à jour tout seuls.</p>'+
     '<button type="button" class="btn small" data-act="cours-open">Ajouter mon emploi du temps</button></div>';
-  var c=coursCache(), l=coursFor(day), t=today(), now=day===t?nowHM():"", rows="", prev=null;
-  l.forEach(function(x){
+  var c=coursCache(), l=coursDay(day), t=today(), now=day===t?nowHM():"", rows="", prev=null;
+  l.forEach(function(x,i){
     var ps=hmMin(x.s), pe=prev&&hmMin(prev.e||prev.s);
+    if(x.k==="del"){rows+=coursRow(x,day,i,false,false);return;}
     if(prev&&!x.a&&!prev.a&&ps!==null&&pe!==null&&ps-pe>=15)rows+='<div class="row cgap" aria-hidden="true"><span class="ctime"></span><span class="gap">Pause · '+durTxt(ps-pe)+'</span></div>';
     var past=!!now&&!x.a&&(x.e||x.s)<=now, cur=!!now&&!x.a&&x.s<=now&&(x.e||x.s)>now;
-    rows+=coursRow(x,past,cur);
+    rows+=coursRow(x,day,i,past,cur);
     if(!x.a)prev=x;
   });
   var title=day===t?"Aujourd'hui":cap(fmt(day,{weekday:"long",day:"numeric",month:"long"}));
-  var h=l.length?block(title,l.length>1?l.length+" cours":"1 cours",rows):block(title,"",'<div class="empty">'+(coursReady()?"Pas de cours ce jour-là.":"Lecture de ton emploi du temps…")+'</div>');
+  var nl=l.filter(function(x){return x.k!=="del";}).length;
+  var h=l.length?block(title,nl>1?nl+" cours":nl+" cours",rows):block(title,"",'<div class="empty">'+(coursReady()?"Pas de cours ce jour-là.":"Lecture de ton emploi du temps…")+'</div>');
   if(c.u===hsh(coursUrl())&&c.err)h+='<div class="acbox" role="alert">'+esc(c.err)+'</div>';
   var wk=weekStart(day), n=0, mins=0;
   for(var i=0;i<7;i++)coursFor(shift(wk,i)).forEach(function(x){n++;var a=hmMin(x.s),b=hmMin(x.e);if(a!==null&&b!==null&&b>a)mins+=b-a;});

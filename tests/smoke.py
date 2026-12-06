@@ -772,7 +772,7 @@ with sync_playwright() as p:
     c.close()
 
     # 6 déc. : emploi du temps importé (lien iCal lu par la fonction closer-cours), cours en lecture seule sur le Jour
-    COURS_REQ = []
+    COURS_REQ = []; CHG = [False]
     def cours_route(r):
         COURS_REQ.append(json.loads(r.request.post_data or '{}'))
         u = COURS_REQ[-1].get('url', '')
@@ -782,7 +782,7 @@ with sync_playwright() as p:
         r.fulfill(status=200, content_type='application/json', body=json.dumps({'n': 3, 'cours': [
             {'d': d0, 's': '00:00', 'e': '00:01', 't': 'Accueil matinal'},
             {'d': d0, 's': '23:58', 'e': '23:59', 't': 'Finance <b>', 'l': 'Salle A201'},
-            {'d': d1, 's': '09:00', 'e': '10:30', 't': 'Marketing'}]}))
+            {'d': d1, 's': '14:00' if CHG[0] else '09:00', 'e': '15:30' if CHG[0] else '10:30', 't': 'Marketing', 'l': 'Amphi C' if CHG[0] else ''}]}))
     c, pg, errs = device()
     c.route(SB + '/functions/v1/closer-cours', cours_route)
     pg.evaluate("""()=>{const t=new Date(),z=n=>String(n).padStart(2,'0'),d=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());
@@ -798,6 +798,8 @@ with sync_playwright() as p:
     check('lien envoyé à la fonction en https, avec le fuseau', COURS_REQ and COURS_REQ[-1]['url'] == 'https://ecole.example/edt.ics' and COURS_REQ[-1].get('tz') == 'Europe/Paris', COURS_REQ)
     check('lien rangé dans les préférences (suit le compte)', pg.evaluate("prefs().cours") == 'https://ecole.example/edt.ics')
     check('fiche : nombre de cours à venir et heure de mise à jour', 'mis à jour' in pg.inner_text('#sheet'))
+    pg.click('#sheet [data-act="cours-rap"][data-v="10"]'); pg.wait_for_timeout(200)
+    check('rappel avant chaque cours : réglage rangé dans les préférences', pg.evaluate("prefs().coursRap") == 10 and pg.get_attribute('#sheet [data-act="cours-rap"][data-v="10"]', 'aria-checked') == 'true')
     pg.click('#sheet [data-act="ac-open"]'); pg.wait_for_timeout(200); pg.click('#sheet [data-act="close-sheet"]'); pg.wait_for_timeout(450)
     jour = pg.inner_text('#l-jour')
     check('Jour : bloc « Cours » avec heure, titre et salle', 'Cours' in pg.eval_on_selector_all('#l-jour .sh h2', 'e=>e.map(x=>x.textContent)') and '23:58' in jour and 'Salle A201' in jour)
@@ -818,6 +820,24 @@ with sync_playwright() as p:
     check('vue emploi du temps : points des cours sur la bande des jours', pg.eval_on_selector_all('#week .ct i', 'e=>e.length') >= 2)
     pg.click('#jseg [data-v="jour"]'); pg.wait_for_timeout(300)
     check('retour à « Ma journée » : tâches revenues', pg.query_selector('#l-jour .row:not(.crow)') is not None)
+    # toucher un cours : sa fiche, puis « Ajouter un devoir pour ce cours » (matière = nom du cours)
+    pg.click('#week .day >> nth=8'); pg.wait_for_timeout(250)
+    pg.click('#l-jour [data-act="cours-info"]'); pg.wait_for_timeout(350)
+    check('fiche d\'un cours : nom, horaires, bouton devoir', 'Marketing' in pg.inner_text('#sheet') and '09:00' in pg.inner_text('#sheet') and pg.is_visible('#sheet [data-act="cours-hw"]'))
+    pg.click('#sheet [data-act="cours-hw"]'); pg.wait_for_timeout(300)
+    check('devoir pré-rempli : matière du cours', pg.input_value('#sh-subj') == 'Marketing')
+    pg.fill('#sh-title', 'Lire le chapitre 4'); pg.press('#sh-title', 'Enter'); pg.wait_for_timeout(400)
+    check('devoir enregistré avec la matière', pg.evaluate("[...state.items.values()].some(d=>d.cat==='Devoir'&&d.subject==='Marketing'&&d.title.indexOf('chapitre 4')>=0)"))
+    if pg.evaluate("document.body.classList.contains('sheet-open')"): pg.click('#sheet [data-act="close-sheet"]'); pg.wait_for_timeout(400)
+    # le cours change d'horaire et de salle : repéré à la lecture suivante
+    CHG[0] = True; pg.evaluate("coursRefresh(true)"); pg.wait_for_timeout(700)
+    check('cours modifié : annoncé et marqué « Modifié »', 'Emploi du temps' in pg.inner_text('#toast') and 'MODIFIÉ' in pg.inner_text('#l-jour').upper() and '14:00' in pg.inner_text('#l-jour'), pg.inner_text('#toast'))
+    pg.click('#l-jour [data-act="cours-info"]'); pg.wait_for_timeout(350)
+    check('fiche du cours modifié : l\'ancien horaire', 'Avant : 09:00' in pg.inner_text('#sheet'))
+    pg.click('#sheet [data-act="close-sheet"]'); pg.wait_for_timeout(400)
+    CHG[0] = False; pg.evaluate("coursRefresh(true)"); pg.wait_for_timeout(700)
+    check('revenu à l\'horaire d\'origine : plus de marque', 'MODIFIÉ' not in pg.inner_text('#l-jour').upper())
+    pg.click('#week .day >> nth=7'); pg.wait_for_timeout(250)
     open_account(pg); pg.click('#sheet [data-act="set-cours"]'); pg.wait_for_timeout(200)
     pg.fill('#sh-cours', 'https://ecole.example/pasuncal'); pg.press('#sh-cours', 'Enter'); pg.wait_for_timeout(700)
     check('lien qui ne donne pas un calendrier : message clair', 'pas un calendrier' in pg.inner_text('#sheet'))

@@ -263,3 +263,51 @@ Deno.test("sécurité : notification d'essai seulement pour un appareil du compt
   eq((await post({ test: "https://push/1" })).status, 200, "son propre appareil : envoyé");
   eq(sent.length, 1, "une notification d'essai");
 });
+
+// --- 6 déc. : emploi du temps (rappel avant chaque cours, changements, récap du matin) ---
+// la fonction closer-cours est simulée : COURS est ce qu'elle renvoie, LECTURES compte les appels
+let COURS: any[] = [], LECTURES = 0;
+const realFetch = globalThis.fetch;
+(globalThis as any).fetch = async (u: string, o: any) => {
+  if (String(u).endsWith("/functions/v1/closer-cours")) { LECTURES++; return new Response(JSON.stringify({ cours: COURS, n: COURS.length }), { status: 200 }); }
+  return realFetch(u, o);
+};
+function edt(rap?: number) {
+  base({ morning: "07:00" }); COURS = []; LECTURES = 0;
+  item({ kind: "prefs", cours: "https://ecole.example/edt.ics", ...(rap ? { coursRap: rap } : {}) });
+}
+const c = (d: string, s: string, e: string, t: string, l = "") => ({ d, s, e, t, l });
+
+Deno.test("cours : rappel N minutes avant, avec la salle, une seule fois ; rien sans réglage", async () => {
+  edt(10);
+  COURS = [c("2026-11-24", "10:15", "11:45", "Marketing stratégique", "Amphi B")];
+  at("2026-11-24T10:04"); await cron();
+  eq(titles().filter((x) => !x.startsWith("Ta journée")), [], "trop tôt");
+  at("2026-11-24T10:05"); await cron(); await cron();
+  eq(titles().filter((x) => !x.startsWith("Ta journée")), ["Dans 10 min : Marketing stratégique | 10:15 – 11:45 · Amphi B"], "rappel 10 min avant, une fois");
+  eq(LECTURES, 1, "l'emploi du temps n'est relu qu'une fois en 3 h");
+  edt();
+  COURS = [c("2026-11-24", "10:15", "11:45", "Marketing stratégique", "Amphi B")];
+  at("2026-11-24T10:05"); await cron();
+  eq(titles(), [], "pas de réglage, pas de rappel");
+});
+
+Deno.test("cours : changement de salle ou d'horaire, annulation, ajout -> une notification", async () => {
+  edt();
+  COURS = [c("2026-11-25", "08:30", "10:00", "Finance"), c("2026-11-25", "10:15", "11:45", "Marketing", "Amphi B"), c("2026-11-26", "14:00", "17:00", "Projet")];
+  at("2026-11-24T12:00"); await cron();
+  eq(titles(), [], "première lecture : rien à signaler");
+  COURS = [c("2026-11-25", "08:30", "10:00", "Finance"), c("2026-11-25", "14:00", "15:30", "Marketing", "Amphi C"), c("2026-11-25", "16:00", "17:00", "Anglais")];
+  at("2026-11-24T15:01"); await cron();
+  eq(titles(), ["Emploi du temps : 3 changements | Marketing (demain) : 14:00 au lieu de 10:15, en Amphi C · Anglais (demain, 16:00) ajouté · Projet (jeu. 26) annulé"], "changements regroupés");
+  at("2026-11-24T18:02"); await cron();
+  eq(sent.length, 1, "rien de nouveau à la lecture suivante");
+});
+
+Deno.test("récap du matin : les cours du jour, même sans tâche", async () => {
+  edt();
+  COURS = [c("2026-11-24", "08:30", "10:00", "Finance", "Salle A201"), c("2026-11-24", "10:15", "11:45", "Marketing")];
+  item({ kind: "task", title: "Rendre le cas", due: "2026-11-24", done: false });
+  at("2026-11-24T07:00"); await cron();
+  eq(titles(), ["Ta journée | 2 cours (premier à 08:30, Salle A201) et 1 tâche pour aujourd'hui."], "récap avec les cours");
+});

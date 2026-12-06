@@ -30,7 +30,7 @@ check('univers à jour (outils/univers.py --verifier)', r.returncode == 0, r.std
 
 # ---------------------------------------------------------------- 2. poids (octets, non compressés)
 BUDGETS = {'index.html': 14000, 'css/closer.css': 85000, 'css/univers.css': 22000, 'sw.js': 7000,
-           'js/brouillon.js': 62000, 'js/liens.js': 12000, 'js/photo-zoom.js': 9000, 'js/reglages.js': 46000, 'js/cours.js': 16000, 'js/actions.js': 38000, 'js/vues.js': 34000,
+           'js/brouillon.js': 62000, 'js/liens.js': 12000, 'js/photo-zoom.js': 9000, 'js/reglages.js': 46000, 'js/cours.js': 16000, 'js/cours-suivi.js': 12000, 'js/actions.js': 38000, 'js/vues.js': 34000,
            'js/base.js': 30000, 'js/fiche.js': 29000, 'js/sync.js': 26000, 'js/demarrage.js': 9000, 'js/univers.js': 4000, 'js/tete.js': 2400}
 trop = {f: os.path.getsize(os.path.join(RACINE, f)) for f, b in BUDGETS.items() if os.path.getsize(os.path.join(RACINE, f)) > b}
 check('chaque fichier sous son budget de poids', not trop, {f: f'{t} > {BUDGETS[f]}' for f, t in trop.items()})

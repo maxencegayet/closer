@@ -1,7 +1,7 @@
 /* Closer : hors ligne.
    Réseau d'abord (sans cache HTTP) pour toujours avoir la dernière version (sauf vendor/ et fonts/ : copie locale d'abord),
    copie locale en secours quand il n'y a pas de réseau. */
-const CACHE = "closer-v69";
+const CACHE = "closer-v70";
 const CORE = [
   "./",
   "index.html",
@@ -20,6 +20,7 @@ const CORE = [
   "js/sync.js",
   "js/reglages.js",
   "js/cours.js",
+  "js/cours-suivi.js",
   "js/demarrage.js",
   "manifest.webmanifest",
   "fonts/schibsted-grotesk.woff2",

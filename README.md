@@ -23,7 +23,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 - **Mises à jour** : un bandeau « Nouvelle version » apparaît dès qu'une version est mise en ligne.
 - **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.
 - **Notifications** : rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et récap du soir (ce qui est prévu demain), envoyés par une fonction Supabase (Web Push, sans service tiers).
-- **Calendrier Apple** : abonnement aux tâches datées depuis l'app Calendrier (ou tout calendrier qui accepte un lien .ics), en lecture seule, par un lien secret qu'on peut changer dans les Réglages. Fonction Supabase `closer-ics`.
+- **Emploi du temps** : import du lien iCal (.ics) de l'école, de Google Agenda ou de Calendrier Apple (fonction Supabase `closer-cours`) ; vue « Emploi du temps » sur le Jour, devoir créé depuis un cours, cours modifiés signalés, rappel avant chaque cours. Closer n'exporte plus ses tâches vers un calendrier (retiré le 6 déc. 2026).
 - **Apparence** : clair par défaut, sombre ou automatique (comme le téléphone), au choix dans les Réglages.
 - **Univers** : six ambiances de couleurs, chacune avec sa matière (grès, chêne, marbre, albâtre, terre cuite, ardoise), déclinées dans toute l'appli, en clair comme en sombre ; contrastes vérifiés automatiquement.
 
@@ -60,11 +60,11 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 | `splash/` | Écrans de lancement iPhone, un par taille d'écran, fabriqués par `splash/fabriquer.py` |
 | `supabase/closer.sql` | Tables, règles d'accès, suppression de compte et statistiques (à exécuter une fois dans Supabase) |
 | `supabase/erreurs.sql` | Table des erreurs remontées (anonymes, gardées 90 jours) et requête pour les lire |
-| `supabase/calendrier.sql` | Clé secrète du lien d'abonnement au calendrier (à exécuter une fois, après `closer.sql`) |
-| `supabase/functions/closer-ics/` | Fonction qui donne les tâches au format calendrier (.ics) |
+| `supabase/functions/closer-cours/` | Lit un emploi du temps iCal (.ics) pour l'appli et pour les rappels de cours |
+| `supabase/emails/` | Les 4 e-mails de connexion (à coller dans Supabase › Authentication › Emails) |
 | `tests/smoke.py` | Tests de fumée, avec un faux Supabase (aucun réseau nécessaire) ; `ENGINE=webkit` pour le moteur de Safari |
 | `tests/qualite.py` | Contrôles de qualité, lancés à la fin de `smoke.py` (ESLint, axe-core, poids, vitesse, univers à jour) ; règles ESLint dans `tests/eslint.config.mjs` |
-| `tests/push/` | Tests des fonctions `closer-push` (notifications) et `closer-ics` (calendrier) (faux Supabase, faux service de notifications, horloge réglable) |
+| `tests/push/` | Tests des fonctions `closer-push` (notifications) et `closer-cours` (emploi du temps) (faux Supabase, faux service de notifications, horloge réglable) |
 | `.github/workflows/tests.yml` | Lance les tests à chaque envoi sur GitHub (onglet Actions) |
 
 À chaque mise en ligne : changer `<meta name="closer-version">` dans `index.html` et le nom du cache `CACHE` dans `sw.js`.

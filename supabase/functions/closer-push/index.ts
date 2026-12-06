@@ -2,7 +2,11 @@
 // Appelée chaque minute par pg_cron. Envoie :
 //   - les rappels des tâches qui ont une heure (le jour J, à l'heure dite, une seule fois) ;
 //   - les rappels des habitudes qui ont une heure (chaque jour où elles ne sont pas encore faites) ;
-//   - le récap du matin et le récap du soir (ce qui est prévu demain), aux heures choisies dans les Réglages de Closer.
+//   - le récap du matin et le récap du soir (ce qui est prévu demain), aux heures choisies dans les Réglages de Closer ;
+//   - (6 déc.) l'emploi du temps : un rappel avant chaque cours (prefs.coursRap minutes avant, avec la salle) et une
+//     notification quand un cours des 7 prochains jours change d'horaire ou de salle, est annulé ou ajouté.
+//     Le serveur relit l'emploi du temps au plus toutes les 3 h par la fonction closer-cours et garde les cours des
+//     15 prochains jours dans closer_cours_cache (jamais le lien : seulement son empreinte, pour savoir s'il a changé).
 // GET  -> renvoie la clé publique (et crée les clés au tout premier appel).
 // POST {"test": "<endpoint>"} + jeton de l'utilisateur connecté -> notification d'essai à SON appareil.
 // POST (pg_cron) + en-tête x-closer-cron = closer_push_config.cron_key -> envoi des rappels.
@@ -90,6 +94,81 @@ const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const short = (s: string) => (s.length > 28 ? s.slice(0, 27).trimEnd() + "…" : s);
 type Msg = { title: string; body: string; tag: string; url: string };
 
+/* ---------- emploi du temps ---------- */
+type Cours = { d: string; s?: string; e?: string; t: string; l?: string; a?: boolean };
+type Chg = { k: "mod" | "new" | "del"; x: Cours; was?: { s: string; e: string; l: string } };
+const COURS_EVERY = 3 * 3600e3, COURS_DAYS = 15, CHG_DAYS = 7;
+async function sha(s: string) {
+  const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+function addDays(date: string, n: number) {
+  const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+}
+function keyed(l: Cours[], from: string, to: string) {
+  const m = new Map<string, Cours>(), n: Record<string, number> = {};
+  for (const x of l) {
+    if (!x || x.d < from || x.d > to || typeof x.t !== "string") continue;
+    const b = x.d + "|" + x.t; n[b] = (n[b] || 0) + 1; m.set(b + "|" + n[b], x);
+  }
+  return m;
+}
+// changements entre deux lectures (même logique que l'appli, js/cours-suivi.js), sur les 7 prochains jours
+export function coursChanges(old: Cours[], cur: Cours[], today: string): Chg[] {
+  const to = addDays(today, CHG_DAYS), O = keyed(old, today, to), N = keyed(cur, today, to), out: Chg[] = [];
+  const daysO = new Set([...O.values()].map((x) => x.d));
+  for (const [k, x] of N) {
+    const o = O.get(k);
+    if (o) {
+      if ((o.s || "") !== (x.s || "") || (o.e || "") !== (x.e || "") || (o.l || "") !== (x.l || "")) out.push({ k: "mod", x, was: { s: o.s || "", e: o.e || "", l: o.l || "" } });
+    } else if (daysO.has(x.d)) out.push({ k: "new", x });
+  }
+  for (const [k, o] of O) if (!N.has(k)) out.push({ k: "del", x: o, was: { s: o.s || "", e: o.e || "", l: o.l || "" } });
+  return out.sort((a, b) => a.x.d.localeCompare(b.x.d) || (a.x.s || "").localeCompare(b.x.s || ""));
+}
+const DOW = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+function dayTxt(d: string, today: string) {
+  if (d === today) return "aujourd'hui";
+  if (d === addDays(today, 1)) return "demain";
+  return DOW[new Date(d + "T12:00:00Z").getUTCDay()] + " " + +d.slice(8, 10);
+}
+export function chgText(c: Chg, today: string) {
+  const x = c.x, j = dayTxt(x.d, today);
+  if (c.k === "del") return `${x.t} (${j}) annulé`;
+  if (c.k === "new") return `${x.t} (${j}, ${x.s || "journée"}) ajouté`;
+  const w = c.was!, p: string[] = [];
+  if (w.s !== (x.s || "")) p.push(`${x.s || "?"} au lieu de ${w.s || "?"}`);
+  if (w.l !== (x.l || "")) p.push(x.l ? `en ${x.l}` : "sans salle");
+  if (!p.length) p.push(`fin à ${x.e || "?"}`);
+  return `${x.t} (${j}) : ${p.join(", ")}`;
+}
+// lit l'emploi du temps par la fonction closer-cours (même lecture que l'appli)
+async function readCours(url: string, tz: string): Promise<Cours[] | null> {
+  try {
+    const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/closer-cours", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, tz }),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j.cours) ? j.cours : null;
+  } catch { return null; }
+}
+// les cours du compte (cache de 3 h) et les changements repérés à cette lecture
+async function coursOf(uid: string, url: string, tz: string, today: string): Promise<{ cours: Cours[]; chg: Chg[] }> {
+  const h = await sha(url);
+  const { data: c } = await sb.from("closer_cours_cache").select("h,at,cours").eq("user_id", uid).maybeSingle();
+  const fresh = c && c.h === h && Date.now() - new Date(c.at).getTime() < COURS_EVERY;
+  if (fresh) return { cours: c!.cours || [], chg: [] };
+  const got = await readCours(url, tz);
+  if (!got) return { cours: c && c.h === h ? c.cours || [] : [], chg: [] };   // site injoignable : on garde l'ancienne lecture
+  const cours = got.filter((x) => x && x.d >= today && x.d <= addDays(today, COURS_DAYS));
+  const chg = c && c.h === h ? coursChanges(c.cours || [], cours, today) : [];
+  const row = { user_id: uid, h, at: new Date().toISOString(), cours };
+  if (c) await sb.from("closer_cours_cache").update(row).eq("user_id", uid);
+  else await sb.from("closer_cours_cache").insert(row);
+  return { cours, chg };
+}
+
 async function send(sub: Sub, m: Msg) {
   try {
     await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(m), { TTL: 3600, urgency: "high" });
@@ -139,11 +218,34 @@ Deno.serve(async (req) => {
   for (const [uid, list] of byUser) {
     const L = local(list[0].tz || "Europe/Paris"), now = mins(L.hm);
     const { data: rows } = await sb.from("closer_items").select("id,data")
-      .eq("user_id", uid).eq("deleted", false).in("data->>kind", ["task", "daily", "weekly"]);
+      .eq("user_id", uid).eq("deleted", false).in("data->>kind", ["task", "daily", "weekly", "prefs"]);
     const all = (rows || []).filter((r) => r.data);
     const open = all.filter((r) => r.data.kind === "task" && !r.data.done);
     const habits = all.filter((r) => r.data.kind === "daily" || r.data.kind === "weekly");
     const msgs: Msg[] = [];
+
+    // Emploi du temps : rappels avant les cours et changements (seulement si un lien iCal est enregistré)
+    const prefs = all.find((r) => r.data.kind === "prefs")?.data || {};
+    let todayCours: Cours[] = [];
+    if (typeof prefs.cours === "string" && prefs.cours) {
+      const { cours, chg } = await coursOf(uid, prefs.cours, list[0].tz || "Europe/Paris", L.date);
+      todayCours = cours.filter((x) => x.d === L.date);
+      const rap = [5, 10, 15, 30].includes(prefs.coursRap) ? prefs.coursRap as number : 0;
+      if (rap) for (const x of todayCours) {
+        if (x.a || !isHM(x.s)) continue;
+        const left = mins(x.s!) - now;
+        if (left > rap || left <= 0) continue;   // dans les « rap » minutes avant le début (rattrape un appel manqué)
+        if (!(await claim(uid, "cours", `${x.d} ${x.s} ${x.t}`.slice(0, 200)))) continue;
+        msgs.push({ title: `${left <= 1 ? "Maintenant" : "Dans " + left + " min"} : ${short(x.t)}`, body: x.s + (x.e ? " – " + x.e : "") + (x.l ? " · " + x.l : ""), tag: "c-" + x.d + x.s, url: "./#jour" });
+      }
+      if (chg.length) {
+        const txt = chg.map((c) => chgText(c, L.date));
+        if (await claim(uid, "edt", `${L.date} ${(await sha(txt.join("\n"))).slice(0, 16)}`)) {
+          msgs.push({ title: chg.length > 1 ? `Emploi du temps : ${chg.length} changements` : "Emploi du temps modifié",
+            body: txt.slice(0, 3).join(" · ") + (chg.length > 3 ? " …" : ""), tag: "edt", url: "./#jour/" + chg[0].x.d });
+        }
+      }
+    }
 
     // Rappels à l'heure : le jour J, dans l'heure qui suit l'heure prévue (rattrape un appel manqué)
     for (const r of open) {
@@ -187,11 +289,14 @@ Deno.serve(async (req) => {
       await sb.from("closer_push").update({ last_morning: L.date }).eq("user_id", uid);
       const today = open.filter((r) => r.data.due === L.date).length;
       const late = open.filter((r) => typeof r.data.due === "string" && r.data.due && r.data.due < L.date).length;
-      if ((today || late) && (await claim(uid, "matin", L.date))) {
+      const nc = todayCours.length, first = todayCours.find((x) => !x.a && isHM(x.s));
+      if ((today || late || nc) && (await claim(uid, "matin", L.date))) {
         const parts: string[] = [];
+        if (nc) parts.push(`${nc} cours${first ? " (premier à " + first.s + (first.l ? ", " + first.l : "") + ")" : ""}`);
         if (today) parts.push(`${today} ${today > 1 ? "tâches" : "tâche"} pour aujourd'hui`);
         if (late) parts.push(`${late} en retard`);
-        msgs.push({ title: "Ta journée", body: parts.join(" et ") + ".", tag: "matin", url: "./#jour" });
+        const b = parts.length > 2 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts.join(" et ");
+        msgs.push({ title: "Ta journée", body: b.charAt(0).toUpperCase() + b.slice(1) + ".", tag: "matin", url: "./#jour" });
       }
     }
 

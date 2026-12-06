@@ -133,6 +133,7 @@ function renderSheetBody(){
   if(k==="account"){$("sheet").innerHTML=acHTML();return;}
   if(k==="palette"){$("sheet").innerHTML=palHTML();return;}
   if(k==="cours"){$("sheet").innerHTML=coursHTML();return;}
+  if(k==="coursinfo"){$("sheet").innerHTML=coursInfoHTML();return;}
   if(k==="trash"){$("sheet").innerHTML=trashHTML(dr);return;}
   if(k==="backup"){
     var last="";try{last=localStorage.getItem("closer-last-export")||"";}catch(e){}

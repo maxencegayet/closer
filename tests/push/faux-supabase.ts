@@ -1,7 +1,7 @@
 // Faux client Supabase : des tables en mémoire et juste ce que closer-push utilise
-// (select / insert / update / delete, eq / in / lt / range, single / maybeSingle). Sert aussi à closer-ics.
+// (select / insert / update / delete, eq / in / lt / range, single / maybeSingle).
 type Row = Record<string, any>;
-export const db: Record<string, Row[]> = { closer_push: [], closer_push_sent: [], closer_push_config: [], closer_items: [], closer_ics: [] };
+export const db: Record<string, Row[]> = { closer_push: [], closer_push_sent: [], closer_push_config: [], closer_items: [], closer_cours_cache: [] };
 export function reset() { for (const k in db) db[k] = []; }
 
 const col = (r: Row, c: string) => c.startsWith("data->>") ? r.data?.[c.slice(7)] : r[c];

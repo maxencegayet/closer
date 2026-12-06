@@ -7,4 +7,4 @@ revoke execute on function public.closer_items_plafond() from public, anon, auth
 revoke execute on function public.closer_remarques_debit() from public, anon, authenticated;
 revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
 -- Restent appelables, volontairement : closer_vapid_public() (clé publique des notifications),
--- delete_my_account() et closer_ics_token() (connecté seulement, n'agissent que sur auth.uid()).
+-- delete_my_account() (connecté seulement, n'agissent que sur auth.uid()).

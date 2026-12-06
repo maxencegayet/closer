@@ -884,3 +884,13 @@ details.hint p{margin:8px 0 0}
 .edtfoot{display:flex;align-items:center;gap:4px;padding:0 4px;font-size:13px;color:var(--muted)}
 .edtfoot span{flex:1}
 .edtfoot .chip{padding:6px 10px;font-size:13px}
+/* 6 déc. : suivi des cours (modifié, annulé, nouveau), devoirs liés, fiche d'un cours */
+.ctag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;border:1.5px solid var(--ink);color:var(--ink);border-radius:6px;padding:1px 5px;margin-right:8px;vertical-align:2px}
+.ctag.del{border-color:var(--late);color:var(--late)}
+.crow.gone .ct-t,.crow.gone .ctime,.crow.gone .sc{text-decoration:line-through;color:var(--muted)}
+.chw{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+.crow .body{text-align:left}
+.cinfo{display:flex;flex-direction:column;gap:4px;background:var(--surface);border-radius:20px;padding:18px 20px;color:var(--muted);font-size:15px}
+.cinfo b{font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.csrap{background:var(--surface);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.csrap .sl{flex:1;min-width:140px;font-weight:500}
