@@ -28,8 +28,9 @@ def page(titre_onglet, pre, titre, texte, bouton=None, apres=None, code=None, pi
 <a href="{{{{ .ConfirmationURL }}}}" target="_blank" style="display:block;padding:15px 24px;font-family:{FONT};font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px;text-align:center">{bouton}</a>
 </td></tr></table>'''
     if code:
-        btn = (btn + '\n<p style="margin:16px 0 6px;font-family:' + FONT + ';font-size:14px;line-height:20px;color:#6b6f76">Ou saisis ce code dans Closer&nbsp;:</p>\n' if bouton else '') + f'''<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
-<tr><td bgcolor="#f2f3f5" style="border-radius:14px;background:#f2f3f5;padding:14px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;line-height:32px;font-weight:700;letter-spacing:6px;color:#000000">{{{{ .Token }}}}</td></tr></table>'''
+        # le code d'abord (il se tape dans Closer, même installé sur iPhone), le bouton en second
+        btn = f'''<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
+<tr><td bgcolor="#f2f3f5" style="border-radius:14px;background:#f2f3f5;padding:14px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;line-height:32px;font-weight:700;letter-spacing:6px;color:#000000">{{{{ .Token }}}}</td></tr></table>''' + ('\n<p style="margin:16px 0 6px;font-family:' + FONT + ';font-size:14px;line-height:20px;color:#6b6f76">Ou touche ce bouton&nbsp;:</p>\n' + btn if bouton else '')
     secours = ""
     if bouton:
         secours = f'''<p style="margin:20px 0 0;font-family:{FONT};font-size:13px;line-height:19px;color:#6b6f76">Le bouton ne marche pas&nbsp;? Copie ce lien dans ton navigateur&nbsp;:<br>
@@ -77,7 +78,7 @@ EMAILS = {
     'confirmation.html': page(
         "Bienvenue dans Closer", "Ton code pour activer ton compte Closer : {{ .Token }}",
         "Bienvenue dans Closer",
-        "Plus qu'une étape&nbsp;: confirme ton adresse e-mail pour activer ton compte et retrouver tes éléments sur tous tes appareils.",
+        "Plus qu'une étape&nbsp;: saisis ce code dans Closer pour activer ton compte et retrouver tes éléments sur tous tes appareils.",
         bouton="Confirmer mon adresse", code=True,
         pied="Tu n'as pas créé de compte Closer&nbsp;? Ignore cet e-mail, rien ne sera activé."),
     'lien-magique.html': page(

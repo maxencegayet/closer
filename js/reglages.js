@@ -288,7 +288,7 @@ async function acPrimary(){
       if(s.error)AS.msg=errMsg(s.error);
       else if(s.data&&s.data.user&&s.data.user.identities&&!s.data.user.identities.length)AS={step:"pw",email:v.em,msg:"Un compte existe déjà avec cette adresse : connecte-toi."};
       else if(s.data&&s.data.session){AS={step:"login",email:"",msg:""};stat1("signup");}
-      else{AS={step:"pw",email:v.em,msg:"Compte créé ! Clique sur le lien de confirmation reçu par e-mail (il arrive de « Closer », regarde aussi les spams), puis connecte-toi ici."};stat1("signup");}
+      else{AS={step:"code",email:v.em,msg:"Compte créé ! Saisis le code reçu par e-mail pour l'activer."};stat1("signup");}
     }else if(!SU&&AS.step==="code"){
       if(v.code.length<6){AS.msg="Entre le code à 6 chiffres reçu par e-mail.";return renderSheet();}
       busy("Vérification…");var o=await SB.auth.verifyOtp({email:AS.email,token:v.code,type:"email"});

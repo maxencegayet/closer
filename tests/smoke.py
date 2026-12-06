@@ -76,6 +76,7 @@ def srv(op, raw):
         if a['email'] in USERS:
             return json.dumps({'data': {'user': {'identities': []}, 'session': None}, 'error': None})
         USERS[a['email']] = {'pw': a['password'], 'id': 'u-' + str(len(USERS) + 1), 'conf': True}
+        OTPS[a['email']] = '123456'
         return json.dumps({'data': {'user': {'identities': [{}]}, 'session': None}, 'error': None})
     if op == 'otp':
         OTPS[a['email']] = '123456'
@@ -219,8 +220,8 @@ with sync_playwright() as p:
     pa.press('#ac-pw', 'Enter'); pa.wait_for_timeout(200)
     check('mot de passe faible refusé', 'trop faible' in pa.inner_text('#sheet'))
     pa.fill('#ac-pw', 'Solide123'); pa.press('#ac-pw', 'Enter'); pa.wait_for_timeout(400)
-    check('compte créé, message de confirmation', 'Compte créé' in pa.inner_text('#sheet'))
-    pa.fill('#ac-pw', 'Solide123'); pa.press('#ac-pw', 'Enter'); pa.wait_for_timeout(1200)
+    check('compte créé : le code reçu par e-mail est demandé', 'Compte créé' in pa.inner_text('#sheet') and pa.query_selector('#ac-code'))
+    pa.fill('#ac-code', '123456'); pa.press('#ac-code', 'Enter'); pa.wait_for_timeout(1200)
     check('connecté', 'Connecté' in pa.inner_text('#sheet'))
     srv_titles = sorted(r['data']['title'] for (u, _), r in ROWS.items() if r['data'] and r['data'].get('kind') != 'prefs')
     check('les 2 tâches locales sont sur le compte', srv_titles == ['Appeler le banquier', 'Réviser la compta'])
