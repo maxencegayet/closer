@@ -833,7 +833,8 @@ with sync_playwright() as p:
         u = COURS_REQ[-1].get('url', '')
         if 'pasuncal' in u: return r.fulfill(status=422, content_type='application/json', body='{"error":"x"}')
         import datetime as _dt
-        t = _dt.date.today(); d0 = t.isoformat(); d1 = (t + _dt.timedelta(days=1)).isoformat()
+        from zoneinfo import ZoneInfo
+        t = _dt.datetime.now(ZoneInfo('Europe/Paris')).date(); d0   # même jour que la page (fuseau de Paris), pas celui du serveur de test = t.isoformat(); d1 = (t + _dt.timedelta(days=1)).isoformat()
         r.fulfill(status=200, content_type='application/json', body=json.dumps({'n': 3, 'cours': [
             {'d': d0, 's': '00:00', 'e': '00:01', 't': 'Accueil matinal'},
             {'d': d0, 's': '23:58', 'e': '23:59', 't': 'Finance <b>', 'l': 'Salle A201'},
