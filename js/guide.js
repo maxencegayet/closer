@@ -22,8 +22,8 @@ var GUIDE=[
    txt:"Des notes, comme dans Notes. Dans une note, « Aa » met en forme et « + » ajoute une photo ou un fichier.",
    pts:["Recherche : le mot est surligné dans la liste et dans la note.","Dossiers : « Gérer » pour en créer.","Touche une note pour l'ouvrir, glisse-la vers la gauche pour la supprimer."]},
   {id:"compte",t:"Synchronisation",s:"Sur tous tes appareils",ic:"user",
-   txt:"Sans compte, tout reste sur cet appareil. Avec un compte, tes éléments passent tout seuls de ton téléphone à ton ordinateur, et tu reçois les rappels. Tout est dans Réglages › Compte.",
-   pts:["Connexion avec Google, en un geste.","Ou avec ton adresse e-mail.","Pas encore de compte : il se crée ici, gratuitement."]}
+   txt:"Sans compte, tout reste sur cet appareil. Avec un compte, tes éléments passent tout seuls de ton téléphone à ton ordinateur, et tu reçois les rappels. Pour te connecter : Réglages › Se connecter ou créer un compte.",
+   pts:["Connexion avec Google, en un geste.","Ou ton adresse e-mail.","Tu reçois un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte se crée tout seul la première fois."]}
 ];
 var TOUR_KEY="closer-tour", TIPS_KEY="closer-tips";
 function guideImg(id,cls){

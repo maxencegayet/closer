@@ -80,6 +80,33 @@ function sbNeeded(){
   try{return !!localStorage.getItem("closer-auth");}catch(e){return true;}
 }
 var sbLoading=false;
+/* ---------- connexion sans mot de passe : Google, Apple, code par e-mail ----------
+   Les boutons Google et Apple n'apparaissent que si le fournisseur est activé dans Supabase
+   (Authentication › Sign In / Providers) : lu dans /auth/v1/settings, gardé sur l'appareil pour s'afficher tout de suite. */
+var PROV=(function(){try{return JSON.parse(localStorage.getItem("closer-prov")||"{}")||{};}catch(e){return {};}})();
+function provLoad(){
+  if(!acOn()||!window.fetch)return;
+  fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.external)return;
+    var p={google:!!j.external.google,apple:!!j.external.apple};
+    if(p.google===!!PROV.google&&p.apple===!!PROV.apple)return;
+    PROV=p;try{localStorage.setItem("closer-prov",JSON.stringify(p));}catch(e){}
+    if(sheet&&sheet.kind==="account"&&!SU)renderSheet();
+  }).catch(function(){});
+}
+// erreur renvoyée dans l'adresse au retour de Google / Apple ou d'un lien d'e-mail
+function authUrlErr(){
+  var u=String(location.hash).replace(/^#/,"")+"&"+String(location.search).replace(/^\?/,""), m=u.match(/(?:^|&)error_description=([^&]*)/), c=u.match(/(?:^|&)error_code=([^&]*)/);
+  if(!m&&!c)return "";
+  var d="";try{d=decodeURIComponent((m?m[1]:"").replace(/\+/g," "));}catch(e){}
+  var code=c?c[1]:"", l=d.toLowerCase();
+  if(code==="otp_expired"||l.indexOf("expired")>=0)return "Ce lien a expiré ou a déjà servi. Demande un nouveau code ci-dessous.";
+  if(l.indexOf("cancel")>=0||l.indexOf("denied")>=0)return "Connexion annulée.";
+  if(l.indexOf("not enabled")>=0||l.indexOf("unsupported provider")>=0)return "Ce mode de connexion n'est pas encore activé.";
+  return "La connexion n'a pas abouti"+(d?" ("+d.slice(0,120)+")":"")+". Réessaie, ou reçois un code par e-mail.";
+}
+// premier passage d'un compte tout juste créé (Google, Apple ou code) : compté une fois comme « compte créé »
+function newUserStat(u){var t=Date.parse(u&&u.created_at||"");if(t&&Date.now()-t<15*60000)stat1("signup");}
 function acStart(){
   if(!acOn()||sbTried||SB)return;
   $("ac-btn").hidden=false;stat1Day("open");
@@ -89,14 +116,22 @@ function sbLoad(){
   if(!acOn()||sbTried||SB||sbLoading)return;
   sbLoading=true;
   sbMod().then(function(m){
+    var ue=authUrlErr();
     SB=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"closer-auth"}});
-    return SB.auth.getSession();
+    provLoad();
+    return SB.auth.getSession().then(function(r){
+      // retour de Google / Apple refusé, ou lien d'e-mail périmé : on le dit au lieu de rester muet
+      if(ue&&!(r&&r.data&&r.data.session)){AS={step:"login",email:"",msg:ue,form:true};setTimeout(acOpen,0);}
+      return r;
+    });
   }).then(function(r){
     SU=r&&r.data&&r.data.session?r.data.session.user:null;
+    if(SU)newUserStat(SU);
     if(SU)setTimeout(pushRefresh,1500);
     SB.auth.onAuthStateChange(function(ev,s){
       if(ev==="PASSWORD_RECOVERY"){AS={step:"newpw",email:"",msg:"Choisis ton nouveau mot de passe."};setTimeout(acOpen,0);}
       var nu=s?s.user:null, ch=(nu&&nu.id)!==(SU&&SU.id);SU=nu;
+      if(ch&&SU){newUserStat(SU);if(AS.step!=="newpw")AS={step:"login",email:"",msg:""};}
       if(ch&&SU)setTimeout(function(){syncNow();},0);
       acRefresh();
     });
@@ -200,6 +235,7 @@ function pwHint(p){return "Au moins : "+pwRules(p).map(function(r){return '<span
 var WEAK="Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule et un chiffre.";
 function errMsg(e){
   var m=String(e&&e.message||"").toLowerCase();
+  var sec=m.match(/after (\d+) seconds?/);if(sec)return "Attends "+sec[1]+" secondes avant de redemander un code.";
   if((e&&e.status===429)||m.indexOf("rate limit")>=0||m.indexOf("seconds")>=0)return "Trop de demandes : réessaie dans quelques minutes.";
   if(m.indexOf("invalid login")>=0)return "E-mail ou mot de passe incorrect.";
   if(m.indexOf("not confirmed")>=0)return "Adresse pas encore confirmée : clique sur le lien reçu par e-mail (regarde aussi les spams), puis reconnecte-toi ici.";
@@ -207,6 +243,9 @@ function errMsg(e){
   if(m.indexOf("password")>=0&&(m.indexOf("least")>=0||m.indexOf("short")>=0||m.indexOf("weak")>=0||m.indexOf("character")>=0))return WEAK;
   if(m.indexOf("same")>=0&&m.indexOf("password")>=0)return "Choisis un mot de passe différent de l'ancien.";
   if(m.indexOf("fetch")>=0||m.indexOf("network")>=0)return "Pas de connexion internet.";
+  if(m.indexOf("token has expired")>=0||m.indexOf("otp")>=0&&m.indexOf("invalid")>=0||m.indexOf("invalid token")>=0)return "Code incorrect ou expiré : vérifie-le, ou demande un nouveau code.";
+  if(m.indexOf("signups not allowed")>=0)return "La création de compte est fermée pour le moment.";
+  if(m.indexOf("provider is not enabled")>=0||m.indexOf("unsupported provider")>=0)return "Ce mode de connexion n'est pas encore activé.";
   return "Erreur : "+(e&&e.message||"inconnue");
 }
 function pwField(ac,ph,neu){

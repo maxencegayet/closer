@@ -134,8 +134,8 @@ SHOTS = [
      "marks": [["#jseg [data-v='edt']", 1, "b", 26], ["#l-jour .crow.now", 2, "bd", 22], ["#week", 3, "b", 0]]},
     {"id": "brouillon", "go": "location.hash='#brouillon';route();",
      "marks": [["#nb-list .search", 1, "dedans"], ["#nb-folders", 2, "b", 0], ["#l-notes .nwrap", 3, "dedans"]]},
-    {"id": "compte", "go": "location.hash='#jour';state.jmode='jour';route();document.getElementById('ac-btn').click();", "wait": 1200, "y": 144,
-     "marks": [["#sheet [data-act='ac-google']", 1, "dedans"], ["#sheet [data-act='ac-form']", 2, "dedans"], ["#sheet [data-act='ac-tosignup']", 3, "dedans"]]},
+    {"id": "compte", "go": "location.hash='#jour';state.jmode='jour';route();document.getElementById('ac-btn').click();setTimeout(()=>{const b=document.querySelector('#sheet [data-act=ac-form]');if(b)b.click();},700);", "wait": 2000, "y": 144,
+     "marks": [["#sheet [data-act='ac-oauth'][data-v='google']", 1, "dedans"], ["#sheet input[type=email]", 2, "dedans"], ["#sheet .stack [type=submit]", 3, "dedans"]]},
 ]
 
 
@@ -160,7 +160,7 @@ def main():
             pg.goto(url)
             pg.evaluate("""(a)=>{localStorage.clear();localStorage.setItem('cap-items-v1',JSON.stringify(a.items));
               localStorage.setItem('closer-theme',a.dark?'dark':'light');localStorage.setItem('closer-onboard-off','1');
-              localStorage.setItem('closer-tour','1');localStorage.setItem('closer-last-export','2026-12-01');
+              localStorage.setItem('closer-tour','1');localStorage.setItem('closer-prov',JSON.stringify({google:true}));localStorage.setItem('closer-last-export','2026-12-01');
               localStorage.setItem('closer-cours',JSON.stringify({u:hsh(a.u),at:Date.now(),ev:a.cours}));}""",
                         {"items": ITEMS, "dark": theme == "sombre", "u": ITEMS[0][1]["cours"], "cours": COURS})
             pg.reload()
