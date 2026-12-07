@@ -30,7 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
-  ["6 déc.","Connexion plus simple : plus besoin de mot de passe. Entre ton e-mail, tu reçois un code à 6 chiffres à taper dans Closer, et ton compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
+  ["7 déc.","Connexion plus simple : « Continuer avec Google », ou ton e-mail et un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
