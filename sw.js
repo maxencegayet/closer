@@ -3,7 +3,7 @@
    servie depuis l'appareil, sans attendre le réseau. Une nouvelle version = un nouveau VERSION ici (le même que
    <meta name="closer-version"> de index.html, vérifié par tests/qualite.py) : le navigateur voit que ce fichier
    a changé, copie la nouvelle version à côté de l'ancienne, puis bascule d'un coup (jamais un mélange des deux). */
-const VERSION = "2026-12-07.4";
+const VERSION = "2026-12-07.5";
 const CACHE = "closer-" + VERSION;
 const CORE = [
   "./",
@@ -97,6 +97,9 @@ self.addEventListener("fetch", (e) => {
   if (url.searchParams.has("v")) return;           // vérification de version (sync.js) : toujours le réseau
 
   const nav = req.mode === "navigate";
+  // seule l'appli elle-même (./ ou index.html) est servie depuis la copie locale ; une autre page du site
+  // (autoriser.html, la page d'autorisation du connecteur Claude) va toujours au réseau, telle quelle
+  if (nav && !/\/(index\.html)?$/.test(url.pathname)) return;
   const key = nav ? new URL("./", self.location).href : url.origin + url.pathname;
 
   // copie de cette version d'abord ; sinon le réseau, gardé pour la prochaine fois ; hors ligne, la page elle-même
