@@ -31,7 +31,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
-  ["7 déc.","Nouveau : Réglages › Guide d'utilisation. Chaque fonction (Jour, tâches, habitudes, objectifs, emploi du temps, Brouillon, synchronisation) expliquée avec une capture annotée. Des bulles d'aide apparaissent aussi une seule fois sur les boutons clés, comme « Emploi du temps » en haut du Jour."],
+  ["7 déc.","Nouveau : Réglages › Guide d'utilisation. Chaque fonction (Jour, tâches, habitudes, objectifs, emploi du temps, Brouillon, synchronisation) expliquée avec une capture annotée. Tu peux y activer des bulles d'aide, affichées une fois sur les boutons clés de chaque écran."],
   ["7 déc.","Connexion plus simple : « Continuer avec Google », ou ton e-mail et un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],

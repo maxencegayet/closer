@@ -25,7 +25,9 @@ var GUIDE=[
    txt:"Sans compte, tout reste sur cet appareil. Avec un compte, tes éléments passent tout seuls de ton téléphone à ton ordinateur, et tu reçois les rappels. Pour te connecter : Réglages › Se connecter ou créer un compte.",
    pts:["Connexion avec Google, en un geste.","Ou ton adresse e-mail.","Tu reçois un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte se crée tout seul la première fois."]}
 ];
-var TOUR_KEY="closer-tour", TIPS_KEY="closer-tips";
+var TOUR_KEY="closer-tour", TIPS_KEY="closer-tips", TIPS_ON="closer-tips-on";
+/* 7 déc. (Maxence) : les bulles ne s'affichent que si on les demande dans le guide (interrupteur « Bulles d'aide ») */
+function tipsOn(){try{return localStorage.getItem(TIPS_ON)==="1";}catch(e){return false;}}
 function guideImg(id,cls){
   var g=GUIDE.filter(function(x){return x.id===id;})[0];
   return '<img class="'+(cls||"gimg")+'" src="guide/'+id+'-'+(isDark()?"sombre":"clair")+'.webp" width="390" height="640" alt="'+esc("Capture : "+(g?g.t:""))+'" decoding="async">';
@@ -37,7 +39,7 @@ function guideHTML(dr){
       '<p class="hint u-mt0">Chaque fonction de Closer en une image, avec ses repères.</p>'+
       sGroup("",GUIDE.map(function(x){return '<button type="button" class="srow" data-act="gd-sec" data-v="'+x.id+'">'+sIcon(x.ic)+'<span class="sl">'+esc(x.t)+'<small>'+esc(x.s)+'</small></span>'+CHEV+'</button>';}).join(""))+
       sGroup("",'<button type="button" class="srow" data-act="gd-tour">'+sIcon("news")+'<span class="sl">Revoir la présentation<small>Les 4 écrans du premier lancement</small></span>'+CHEV+'</button>'+
-        '<button type="button" class="srow" data-act="gd-tips">'+sIcon("send")+'<span class="sl">Revoir les bulles d\'aide<small>Elles réapparaissent une fois sur chaque écran</small></span></button>');
+        '<button type="button" class="srow" data-act="gd-tips" role="switch" aria-checked="'+tipsOn()+'">'+sIcon("send")+'<span class="sl">Bulles d\'aide<small>Un conseil sur les boutons clés de chaque écran, une fois chacun</small></span><span class="sw" aria-hidden="true"><i></i></span></button>');
     return h;
   }
   var i=GUIDE.indexOf(g), nx=GUIDE[i+1];
@@ -54,7 +56,7 @@ var TOUR=[
   {img:"jour",t:"Bienvenue dans Closer",p:"Tes tâches, devoirs, habitudes et objectifs au même endroit. Le Jour te montre ce qu'il te reste aujourd'hui."},
   {img:"taches",t:"Ajoute avec +",p:"Écris par exemple « Rendre le dossier lundi » : la date est comprise. Touche le rond pour cocher, ou glisse la tâche vers la droite."},
   {img:"edt",t:"Ton emploi du temps",p:"Colle le lien iCal de ton école : tes cours s'affichent sur le Jour. Touche « Emploi du temps » en haut du Jour pour ne voir qu'eux.",edt:1},
-  {img:"compte",t:"Sur tous tes appareils",p:"Un compte, facultatif, garde tout en phase entre ton téléphone et ton ordinateur. Le guide complet t'attend dans les Réglages, la roue en haut à droite."}
+  {img:"compte",t:"Sur tous tes appareils",p:"Un compte, facultatif, garde tout en phase entre ton téléphone et ton ordinateur. Le guide, avec des bulles d'aide si tu veux, t'attend dans les Réglages : la roue en haut à droite."}
 ];
 function tourHTML(dr){
   var i=Math.max(0,Math.min(TOUR.length-1,dr.i||0)), s=TOUR[i], last=i===TOUR.length-1;
@@ -88,7 +90,8 @@ function guideAct(act,b){
   if(act==="gd-end"){closeSheet();tipSoon(900);return;}
   if(act==="gd-tour"){sheet={mode:"edit",kind:"tour",draft:{i:0}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
   if(act==="gd-edt"){sheet={mode:"edit",kind:"cours",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
-  if(act==="gd-tips"){try{localStorage.removeItem(TIPS_KEY);}catch(e){}showToast("Les bulles d'aide reviendront, une fois sur chaque écran.",true);return;}
+  if(act==="gd-tips"){var on=!tipsOn();try{if(on){localStorage.setItem(TIPS_ON,"1");localStorage.removeItem(TIPS_KEY);}else localStorage.removeItem(TIPS_ON);}catch(e){}
+    renderSheet();if(on)showToast("Bulles d'aide activées : ferme le guide, elles apparaissent sur chaque écran.",true);else tipHide(false);return;}
   if(act==="gd-tip-ok"){tipHide(true);return;}
 }
 /* ---------- bulles d'aide : une seule fois chacune, sur l'élément concerné, une à la fois ---------- */
@@ -103,19 +106,18 @@ var TIPS=[
   {id:"tri",v:"taches",q:"#tsort",t:function(){return "Trie par date, catégorie ou matière, ou range tes tâches à la main.";}},
   {id:"devoirs",v:"taches",q:'#chips [data-id="Devoirs"]',t:function(){return "« Devoirs » n'affiche que tes devoirs, rangés par matière.";}},
   {id:"objectif",v:"objectifs",q:'#l-goals [data-act="goal-fold"]',t:function(){return "Touche un objectif pour voir ses tâches et en ajouter.";}},
-  {id:"note",v:"brouillon",q:"#l-notes .nwrap",t:function(){return touchy()?"Glisse une note vers la gauche pour la supprimer. Dans une note, « Aa » met en forme et « + » ajoute une photo.":"Dans une note, « Aa » met en forme et « + » ajoute une photo ou un fichier. « Faire le tri » supprime plusieurs notes.";}},
-  {id:"guide",v:"*",q:"#ac-btn",ok:function(){return tipsSeen().length>=2;},t:function(){return "Le guide d'utilisation est dans les Réglages, si tu cherches comment faire quelque chose.";}}
+  {id:"note",v:"brouillon",q:"#l-notes .nwrap",t:function(){return touchy()?"Glisse une note vers la gauche pour la supprimer. Dans une note, « Aa » met en forme et « + » ajoute une photo.":"Dans une note, « Aa » met en forme et « + » ajoute une photo ou un fichier. « Faire le tri » supprime plusieurs notes.";}}
 ];
 function tipsSeen(){try{var l=JSON.parse(localStorage.getItem(TIPS_KEY)||"[]");return Array.isArray(l)?l:[];}catch(e){return [];}}
-function tipSeen(id){var l=tipsSeen();if(l.indexOf(id)<0){l.push(id);try{localStorage.setItem(TIPS_KEY,JSON.stringify(l));}catch(e){}}}
+function tipSeen(id){var l=tipsSeen();if(l.indexOf(id)<0){l.push(id);try{localStorage.setItem(TIPS_KEY,JSON.stringify(l));if(TIPS.every(function(x){return l.indexOf(x.id)>=0;}))localStorage.removeItem(TIPS_ON);}catch(e){}}}
 var tipEl=null, tipCur=null, tipTimer=null, tipTarget=null;
-function tipSoon(ms){clearTimeout(tipTimer);if(aideOff())return;tipTimer=setTimeout(tipShow,ms||900);}
+function tipSoon(ms){clearTimeout(tipTimer);if(aideOff()||!tipsOn())return;tipTimer=setTimeout(tipShow,ms||900);}
 function tipVisible(el){
   if(!el||!el.getClientRects().length)return false;
   var r=el.getBoundingClientRect();return r.width>0&&r.top>60&&r.bottom<innerHeight-110;
 }
 function tipShow(){
-  if(tipEl||sheet||document.hidden||state.mode==="loading"||state.noteOpen||state.tmenu||!tourSeen()||aideOff())return;
+  if(!tipsOn()||tipEl||sheet||document.hidden||state.mode==="loading"||state.noteOpen||state.tmenu||!tourSeen()||aideOff())return;
   var seen=tipsSeen();
   for(var k=0;k<TIPS.length;k++){
     var x=TIPS[k];
