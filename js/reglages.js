@@ -27,10 +27,12 @@ var IC={
   cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   fx:'<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2H6"/><path d="M9 8h6"/>',
   opts:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["7 déc.","Nouveau : Réglages › Guide d'utilisation. Chaque fonction (Jour, tâches, habitudes, objectifs, emploi du temps, Brouillon, synchronisation) expliquée avec une capture annotée. Des bulles d'aide apparaissent aussi une seule fois sur les boutons clés, comme « Emploi du temps » en haut du Jour."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
@@ -166,6 +168,9 @@ function acHTML(){
   if(AS.msg)h+='<div class="acbox" role="status">'+esc(AS.msg)+'</div>';
   if(AS.unconf&&!SU)h+='<div><button type="button" class="btn ghost small" data-act="ac-resend">Renvoyer l\'e-mail de confirmation</button></div>';
 
+
+  /* 2. Aide : le guide d'utilisation, en images */
+  h+=sGroup("Aide",sRow("gd-open","book","Guide d'utilisation",{sub:"Chaque fonction de Closer expliquée en images"}));
 
   /* 3. Préférences */
   var perm=("Notification" in window)?Notification.permission:"", rows="";

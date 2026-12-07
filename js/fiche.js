@@ -62,6 +62,7 @@ function closeSheet(){
   unlockPage();
   if(sheetOpener&&document.contains(sheetOpener))sheetOpener.focus({preventScroll:true});
   sheetOpener=null;
+  if(typeof tipSoon==="function")tipSoon(900);
 }
 function syncDraft(){
   if(!sheet)return;
@@ -133,6 +134,8 @@ function renderSheetBody(){
   if(k==="account"){$("sheet").innerHTML=acHTML();return;}
   if(k==="palette"){$("sheet").innerHTML=palHTML();return;}
   if(k==="cours"){$("sheet").innerHTML=coursHTML();return;}
+  if(k==="guide"){$("sheet").innerHTML=guideHTML(dr);return;}
+  if(k==="tour"){$("sheet").innerHTML=tourHTML(dr);return;}
   if(k==="coursinfo"){$("sheet").innerHTML=coursInfoHTML();return;}
   if(k==="trash"){$("sheet").innerHTML=trashHTML(dr);return;}
   if(k==="backup"){

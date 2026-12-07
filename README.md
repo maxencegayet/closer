@@ -24,6 +24,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 - **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.
 - **Notifications** : rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et récap du soir (ce qui est prévu demain), envoyés par une fonction Supabase (Web Push, sans service tiers).
 - **Emploi du temps** : import du lien iCal (.ics) de l'école, de Google Agenda ou de Calendrier Apple (fonction Supabase `closer-cours`) ; vue « Emploi du temps » sur le Jour, devoir créé depuis un cours, cours modifiés signalés, rappel avant chaque cours. Closer n'exporte plus ses tâches vers un calendrier (retiré le 6 déc. 2026).
+- **Guide d'utilisation** : dans les Réglages, chaque fonction expliquée avec une capture annotée (repères numérotés et légendes) ; courte présentation au premier lancement (4 écrans, qu'on peut passer) et bulles d'aide affichées une seule fois sur les boutons clés. Les captures sont fabriquées depuis l'appli par `guide/fabriquer.py`, à relancer après un changement d'interface.
 - **Apparence** : clair par défaut, sombre ou automatique (comme le téléphone), au choix dans les Réglages.
 - **Univers** : six ambiances de couleurs, chacune avec sa matière (grès, chêne, marbre, albâtre, terre cuite, ardoise), déclinées dans toute l'appli, en clair comme en sombre ; contrastes vérifiés automatiquement.
 
@@ -55,6 +56,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 | `js/actions.js` | Rendu, navigation, actions au toucher |
 | `js/sync.js` | Mises à jour, compte et synchronisation Supabase |
 | `js/reglages.js` | Réglages et statistiques |
+| `js/guide.js`, `guide/` | Guide d'utilisation, présentation du premier lancement, bulles d'aide ; captures fabriquées par `guide/fabriquer.py` |
 | `js/demarrage.js` | Geste de fermeture des fiches et lancement (chargé en dernier) |
 | `sw.js` | Mode hors ligne (dont les matières, liste tenue à jour par `outils/univers.py`), mises à jour, notifications |
 | `splash/` | Écrans de lancement iPhone, un par taille d'écran, fabriqués par `splash/fabriquer.py` |

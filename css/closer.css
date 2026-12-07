@@ -906,3 +906,28 @@ details.hint p{margin:8px 0 0}
 .cinfo b{font-size:20px;letter-spacing:-.01em;color:var(--ink)}
 .csrap{background:var(--surface);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .csrap .sl{flex:1;min-width:140px;font-weight:500}
+/* guide d'utilisation (Réglages › Guide) et présentation au premier lancement : captures de guide/fabriquer.py */
+.gfig{margin:0;align-self:center;width:100%;max-width:340px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--line),var(--pop-shadow);flex:none;background:var(--bg)}
+.gimg{display:block;width:100%;height:auto;aspect-ratio:390/640}
+.gfig.tour{max-width:260px;aspect-ratio:390/420}
+.gfig.tour .gimg{height:100%;object-fit:cover;object-position:top}
+.gpts{list-style:none;margin:0;padding:0 4px;display:flex;flex-direction:column;gap:10px}
+.gpts li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+.gnum{flex:none;width:24px;height:24px;border-radius:50%;background:#ff5a1f;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:-1px}
+.gtxt{margin:0;padding:0 4px;color:var(--muted);font-size:15px;line-height:1.45}
+.tour-n{flex:1;text-align:center;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.tour-t{text-align:center;padding:0 8px}
+.tour-t h3{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
+.tour-t p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+.tour-dots{display:flex;justify-content:center;gap:6px}
+.tour-dots i{width:7px;height:7px;border-radius:50%;background:var(--pip);transition:background-color 200ms ease}
+.tour-dots i.on{background:var(--ink)}
+/* bulle d'aide : posée près de l'élément expliqué, une seule fois */
+.tip{position:fixed;z-index:30;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--pop-shadow);opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 160ms ease,transform 200ms var(--ease-out);pointer-events:auto}
+.tip.up{transform:translateY(4px) scale(.98)}
+.tip.on{opacity:1;transform:none}
+.tip p{margin:0;flex:1;font-size:14px;line-height:1.4}
+.tip .btn{background:var(--bg);color:var(--ink);flex:none;min-height:36px;padding:6px 14px}
+.tip-a{position:absolute;top:-6px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
+.tip.up .tip-a{top:auto;bottom:-6px}
+@media (prefers-reduced-motion:reduce){.tip,.tip.up{transform:none;transition:opacity 120ms ease}}
