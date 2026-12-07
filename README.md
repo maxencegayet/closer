@@ -18,7 +18,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 - **Objectifs** : repliables, avec échéance, compte à rebours et une seule liste pour les étapes et les tâches reliées ; les objectifs atteints sont rangés à part.
 - **Bilan de la semaine** : tâches faites (comparées à la semaine précédente), habitudes tenues, retards ; dans les Réglages, et sur le Jour le dimanche.
 - **Brouillon** : notes façon Notes d'iPhone (dossiers, épingles), texte enrichi (gras, italique, surligneurs), photos et fichiers joints, recherche avec le mot surligné dans la liste et dans la note.
-- **Compte facultatif** : connexion par e-mail et mot de passe, synchronisation automatique entre téléphone et ordinateur, suppression du compte en un geste.
+- **Compte facultatif** : connexion avec Google ou par e-mail et mot de passe, synchronisation automatique entre téléphone et ordinateur, suppression du compte en un geste.
 - **Sauvegarde** : export et import des données dans un fichier.
 - **Mises à jour** : un bandeau « Nouvelle version » apparaît dès qu'une version est mise en ligne.
 - **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.

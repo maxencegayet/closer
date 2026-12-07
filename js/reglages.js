@@ -13,6 +13,7 @@ var IC={
   data:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
+  google:'<path d="M19.5 12h-7M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -155,12 +156,12 @@ function acHTML(){
       '<button type="button" class="icon" data-act="ac-sync" aria-label="Synchroniser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true" class="'+(cst===3?"spin":"")+'">'+IC.sync+'</svg></button></div>';
   }else if(AS.step==="signup"){
     h+='<section class="sgroup"><h3 class="slab">Créer un compte</h3><p class="snote u-m0b4">Tu recevras un e-mail pour confirmer ton adresse.</p>'+emField()+pwField("new-password","8 caractères minimum",1)+
-      '<div class="stack"><button type="submit" class="btn">Créer mon compte</button><button type="button" class="btn ghost" data-act="ac-tologin">J\'ai déjà un compte</button></div></section>';
+      '<div class="stack"><button type="submit" class="btn">Créer mon compte</button><button type="button" class="btn ghost" data-act="ac-google">Continuer avec Google</button><button type="button" class="btn ghost" data-act="ac-tologin">J\'ai déjà un compte</button></div></section>';
   }else if(!AS.form&&!AS.msg&&!AS.email){
-    h+=sGroup("Compte",sRow("ac-form","user","Se connecter",{sub:"Pour retrouver tes éléments sur tous tes appareils"})+sRow("ac-tosignup","plus","Créer un compte",{sub:"Facultatif · sans compte, tout reste sur cet appareil"}));
+    h+=sGroup("Compte",sRow("ac-google","google","Continuer avec Google",{sub:"Connexion ou création de compte en un geste"})+sRow("ac-form","user","Se connecter avec un e-mail",{sub:"Pour retrouver tes éléments sur tous tes appareils"})+sRow("ac-tosignup","plus","Créer un compte",{sub:"Facultatif · sans compte, tout reste sur cet appareil"}));
   }else{
     h+='<section class="sgroup"><h3 class="slab">Compte</h3><p class="snote u-m0b4">Facultatif : connecte-toi pour retrouver tes éléments sur tous tes appareils. Sans compte, ils restent sur cet appareil.</p>'+emField()+pwField("current-password","Mot de passe")+
-      '<div class="stack"><button type="submit" class="btn">Se connecter</button><button type="button" class="btn ghost" data-act="ac-tosignup">Créer un compte</button><button type="button" class="btn ghost" data-act="ac-forgot">Mot de passe oublié ?</button></div></section>';
+      '<div class="stack"><button type="submit" class="btn">Se connecter</button><button type="button" class="btn ghost" data-act="ac-google">Continuer avec Google</button><button type="button" class="btn ghost" data-act="ac-tosignup">Créer un compte</button><button type="button" class="btn ghost" data-act="ac-forgot">Mot de passe oublié ?</button></div></section>';
   }
   if(AS.msg)h+='<div class="acbox" role="status">'+esc(AS.msg)+'</div>';
   if(AS.unconf&&!SU)h+='<div><button type="button" class="btn ghost small" data-act="ac-resend">Renvoyer l\'e-mail de confirmation</button></div>';
@@ -283,6 +284,12 @@ async function acAct(act,b){
   if(act==="ac-avis"){location.href="mailto:"+CONTACT+"?subject="+encodeURIComponent("Mon avis sur Closer")+"&body="+encodeURIComponent("Ce qui me plaît :\n\nCe qui me gêne :\n\nCe que j'aimerais :\n\n— Version "+APPV+errReport());return;}
   if(!SB)return;
   acVals();AS.msg="";
+  if(act==="ac-google"){
+    b.disabled=true;
+    try{var g=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:redir()}});if(g.error){AS.msg=errMsg(g.error);renderSheet();}}
+    catch(e){AS.msg=errMsg(e);renderSheet();}
+    return;
+  }
   if(act==="ac-tosignup"){AS.step="signup";AS.unconf=false;renderSheet();return;}
   if(act==="ac-tologin"||act==="ac-back"){AS.step="login";AS.form=true;renderSheet();return;}
   if(act==="ac-form"){AS.step="login";AS.form=true;renderSheet();var ef=$("ac-em");if(ef)ef.focus();return;}
