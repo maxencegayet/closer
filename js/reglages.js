@@ -13,7 +13,6 @@ var IC={
   data:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
-  google:'<path d="M19.5 12h-7M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -31,6 +30,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[
+  ["7 déc.","Connexion plus simple : « Continuer avec Google », ou ton e-mail et un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
@@ -155,13 +155,21 @@ function acHTML(){
       '<span class="ps"><i class="acdot'+(cst===1?" ok":cst===2?" err":"")+'"></i>'+esc(st)+'</span></span>'+
       '<button type="button" class="icon" data-act="ac-sync" aria-label="Synchroniser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true" class="'+(cst===3?"spin":"")+'">'+IC.sync+'</svg></button></div>';
   }else if(AS.step==="signup"){
-    h+='<section class="sgroup"><h3 class="slab">Créer un compte</h3><p class="snote u-m0b4">Tu recevras un e-mail pour confirmer ton adresse.</p>'+emField()+pwField("new-password","8 caractères minimum",1)+
-      '<div class="stack"><button type="submit" class="btn">Créer mon compte</button><button type="button" class="btn ghost" data-act="ac-google">Continuer avec Google</button><button type="button" class="btn ghost" data-act="ac-tologin">J\'ai déjà un compte</button></div></section>';
+    h+='<section class="sgroup"><h3 class="slab">Créer un compte avec mot de passe</h3><p class="snote u-m0b4">Tu recevras un e-mail pour confirmer ton adresse.</p>'+emField()+pwField("new-password","8 caractères minimum",1)+
+      '<div class="stack"><button type="submit" class="btn">Créer mon compte</button><button type="button" class="btn ghost" data-act="ac-back">Retour</button></div></section>';
+  }else if(AS.step==="code"){
+    h+='<section class="sgroup"><h3 class="slab">Code reçu par e-mail</h3><p class="snote u-m0b4">Un code vient d\'être envoyé à <b>'+esc(AS.email)+'</b> (il arrive de « Closer », regarde aussi les spams). Saisis-le ici : pas besoin de quitter Closer.</p>'+
+      '<div class="field"><label for="ac-code">Code</label><input type="text" id="ac-code" class="accode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="6 chiffres"></div>'+
+      '<div class="stack"><button type="submit" class="btn">Valider</button><button type="button" class="btn ghost" data-act="ac-otp-again">Renvoyer le code</button><button type="button" class="btn ghost" data-act="ac-back">Changer d\'adresse</button></div></section>';
+  }else if(AS.step==="pw"){
+    h+='<section class="sgroup"><h3 class="slab">Avec un mot de passe</h3>'+emField()+pwField("current-password","Mot de passe")+
+      '<div class="stack"><button type="submit" class="btn">Se connecter</button><button type="button" class="btn ghost" data-act="ac-forgot">Mot de passe oublié ?</button><button type="button" class="btn ghost" data-act="ac-tosignup">Créer un compte avec mot de passe</button><button type="button" class="btn ghost" data-act="ac-back">Retour</button></div></section>';
   }else if(!AS.form&&!AS.msg&&!AS.email){
-    h+=sGroup("Compte",sRow("ac-google","google","Continuer avec Google",{sub:"Connexion ou création de compte en un geste"})+sRow("ac-form","user","Se connecter avec un e-mail",{sub:"Pour retrouver tes éléments sur tous tes appareils"})+sRow("ac-tosignup","plus","Créer un compte",{sub:"Facultatif · sans compte, tout reste sur cet appareil"}));
+    h+=sGroup("Compte",sRow("ac-form","user","Se connecter ou créer un compte",{sub:provSub()}),"Facultatif : sans compte, tout reste sur cet appareil.");
   }else{
-    h+='<section class="sgroup"><h3 class="slab">Compte</h3><p class="snote u-m0b4">Facultatif : connecte-toi pour retrouver tes éléments sur tous tes appareils. Sans compte, ils restent sur cet appareil.</p>'+emField()+pwField("current-password","Mot de passe")+
-      '<div class="stack"><button type="submit" class="btn">Se connecter</button><button type="button" class="btn ghost" data-act="ac-google">Continuer avec Google</button><button type="button" class="btn ghost" data-act="ac-tosignup">Créer un compte</button><button type="button" class="btn ghost" data-act="ac-forgot">Mot de passe oublié ?</button></div></section>';
+    h+='<section class="sgroup"><h3 class="slab">Compte</h3><p class="snote u-m0b4">Facultatif : un compte te permet de retrouver tes éléments sur tous tes appareils. Il est créé tout seul à la première connexion.</p>'+provBtns()+
+      (PROV.google||PROV.apple?'<p class="acor" aria-hidden="true"><span>ou</span></p>':"")+emField()+
+      '<div class="stack"><button type="submit" class="btn">Recevoir un code par e-mail</button><button type="button" class="btn ghost" data-act="ac-topw">Avec un mot de passe</button></div></section>';
   }
   if(AS.msg)h+='<div class="acbox" role="status">'+esc(AS.msg)+'</div>';
   if(AS.unconf&&!SU)h+='<div><button type="button" class="btn ghost small" data-act="ac-resend">Renvoyer l\'e-mail de confirmation</button></div>';
@@ -246,10 +254,25 @@ function acHTML(){
 }
 function acRefresh(){
   var dot=$("ac-dot");if(dot)dot.className="acdot"+(SU&&cst===1?" ok":SU&&cst===2?" err":"");
-  if(sheet&&sheet.kind==="account"){var a=document.activeElement;if(!(a&&(a.id==="ac-em"||a.id==="ac-pw")))renderSheet();}
+  if(sheet&&sheet.kind==="account"){var a=document.activeElement;if(!(a&&(a.id==="ac-em"||a.id==="ac-pw"||a.id==="ac-code")))renderSheet();}
 }
 function acOpen(b){sbLoad();if(sheet&&sheet.kind==="account"){renderSheet();return;}acq=false;if(sheet){sheet={mode:"edit",kind:"account",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}openSheet({mode:"edit",kind:"account",draft:{}},b||$("ac-btn"));}
-function acVals(){var e=$("ac-em"),p=$("ac-pw");if(e)AS.email=e.value.trim();return {em:AS.email,pw:p?p.value:""};}
+function acVals(){var e=$("ac-em"),p=$("ac-pw"),c=$("ac-code");if(e)AS.email=e.value.trim();return {em:AS.email,pw:p?p.value:"",code:c?c.value.replace(/\D/g,""):""};}
+/* boutons Google / Apple : affichés seulement si activés dans Supabase (PROV, js/sync.js) */
+var G_LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+var A_LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.7c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.66zM14.1 5.95c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.05-.51 2.68-1.27z"/></svg>';
+function provBtns(){
+  var h="";
+  if(PROV.apple)h+='<button type="button" class="btn prov apple" data-act="ac-oauth" data-v="apple">'+A_LOGO+'Continuer avec Apple</button>';
+  if(PROV.google)h+='<button type="button" class="btn prov google" data-act="ac-oauth" data-v="google">'+G_LOGO+'Continuer avec Google</button>';
+  return h?'<div class="stack">'+h+'</div>':"";
+}
+function provSub(){var l=[];if(PROV.google)l.push("Google");if(PROV.apple)l.push("Apple");l.push("un code par e-mail");return "Avec "+(l.length>1?l.slice(0,-1).join(", ")+" ou "+l[l.length-1]:l[0])+", sans mot de passe";}
+async function otpSend(em){
+  var r=await SB.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:redir()}});
+  if(r.error){AS.msg=errMsg(r.error);return false;}
+  AS.step="code";AS.msg="";return true;
+}
 function okEm(x){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);}
 function redir(){return location.origin+location.pathname;}
 function busy(t){var b=$("sheet").querySelector('[type=submit]');if(b){b.disabled=true;b.textContent=t;}}
@@ -266,9 +289,18 @@ async function acPrimary(){
       if(!pwOk(v.pw)){AS.msg=WEAK;return renderSheet();}
       busy("Création…");var s=await SB.auth.signUp({email:v.em,password:v.pw,options:{emailRedirectTo:redir()}});
       if(s.error)AS.msg=errMsg(s.error);
-      else if(s.data&&s.data.user&&s.data.user.identities&&!s.data.user.identities.length)AS={step:"login",email:v.em,msg:"Un compte existe déjà avec cette adresse : connecte-toi."};
+      else if(s.data&&s.data.user&&s.data.user.identities&&!s.data.user.identities.length)AS={step:"pw",email:v.em,msg:"Un compte existe déjà avec cette adresse : connecte-toi."};
       else if(s.data&&s.data.session){AS={step:"login",email:"",msg:""};stat1("signup");}
-      else{AS={step:"login",email:v.em,msg:"Compte créé ! Clique sur le lien de confirmation reçu par e-mail (il arrive de « Closer », regarde aussi les spams), puis connecte-toi ici."};stat1("signup");}
+      else{AS={step:"code",email:v.em,msg:"Compte créé ! Saisis le code reçu par e-mail pour l'activer."};stat1("signup");}
+    }else if(!SU&&AS.step==="code"){
+      if(v.code.length<6){AS.msg="Entre le code à 6 chiffres reçu par e-mail.";return renderSheet();}
+      busy("Vérification…");var o=await SB.auth.verifyOtp({email:AS.email,token:v.code,type:"email"});
+      if(o.error)AS.msg=errMsg(o.error);
+      else{AS={step:"login",email:"",msg:""};if(o.data&&o.data.user)newUserStat(o.data.user);}
+    }else if(!SU&&AS.step!=="pw"){
+      if(!okEm(v.em)){AS.msg="Adresse e-mail invalide.";return renderSheet();}
+      busy("Envoi…");await otpSend(v.em);
+      renderSheet();var cf=$("ac-code");if(cf&&AS.step==="code")cf.focus();return;
     }else if(!SU){
       if(!okEm(v.em)){AS.msg="Adresse e-mail invalide.";return renderSheet();}
       if(!v.pw){AS.msg="Entre ton mot de passe.";return renderSheet();}
@@ -287,14 +319,18 @@ async function acAct(act,b){
   if(act==="ac-avis"){location.href="mailto:"+CONTACT+"?subject="+encodeURIComponent("Mon avis sur Closer")+"&body="+encodeURIComponent("Ce qui me plaît :\n\nCe qui me gêne :\n\nCe que j'aimerais :\n\n— Version "+APPV+errReport());return;}
   if(!SB)return;
   acVals();AS.msg="";
-  if(act==="ac-google"){
+  if(act==="ac-tosignup"){AS.step="signup";AS.unconf=false;renderSheet();return;}
+  if(act==="ac-tologin"||act==="ac-back"){AS.step="login";AS.form=true;AS.unconf=false;renderSheet();return;}
+  if(act==="ac-topw"){AS.step="pw";AS.form=true;renderSheet();var pf=$(okEm(AS.email)?"ac-pw":"ac-em");if(pf)pf.focus();return;}
+  if(act==="ac-oauth"){
+    var pv=b&&b.dataset.v;if(pv!=="google"&&pv!=="apple")return;
     b.disabled=true;
-    try{var g=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:redir()}});if(g.error){AS.msg=errMsg(g.error);renderSheet();}}
+    // la page part chez Google / Apple puis revient ici ; la session est lue au retour (detectSessionInUrl)
+    try{var oa=await SB.auth.signInWithOAuth({provider:pv,options:{redirectTo:redir()}});if(oa.error){AS.msg=errMsg(oa.error);b.disabled=false;renderSheet();}}
     catch(e){AS.msg=errMsg(e);renderSheet();}
     return;
   }
-  if(act==="ac-tosignup"){AS.step="signup";AS.unconf=false;renderSheet();return;}
-  if(act==="ac-tologin"||act==="ac-back"){AS.step="login";AS.form=true;renderSheet();return;}
+  if(act==="ac-otp-again"){try{if(await otpSend(AS.email))AS.msg="Nouveau code envoyé (le précédent ne marche plus).";}catch(e){AS.msg=errMsg(e);}renderSheet();return;}
   if(act==="ac-form"){AS.step="login";AS.form=true;renderSheet();var ef=$("ac-em");if(ef)ef.focus();return;}
   if(act==="ac-chpw"){AS.step="newpw";renderSheet();return;}
   if(act==="ac-sync"){syncNow();return;}

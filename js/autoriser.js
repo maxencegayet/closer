@@ -29,27 +29,51 @@
     details(s.data.session.user);
   }
 
-  /* pas encore connecté sur ce navigateur : e-mail et mot de passe, ou Google */
-  function login(msg){
+  /* pas encore connecté sur ce navigateur : code reçu par e-mail (comme dans l'appli), ou Google / Apple s'ils sont activés */
+  var PROV={google:false,apple:false};
+  async function provLoad(){
+    try{var r=await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}});var j=r.ok?await r.json():null;
+      if(j&&j.external)PROV={google:!!j.external.google,apple:!!j.external.apple};}catch(e){}
+  }
+  async function login(msg){
+    await provLoad();
     titre.textContent="Connecte-toi à Closer";
     show('<p>Pour relier Closer à Claude, connecte-toi avec le compte que tu utilises dans l\'appli.</p>'+
       (msg?'<p class="erreur">'+esc(msg)+'</p>':'')+
       '<form id="f" novalidate><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>'+
-      '<label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>'+
-      '<div class="btns"><button class="plein" type="submit">Se connecter</button>'+
-      '<button class="vide" type="button" id="g">Continuer avec Google</button></div></form>'+
+      '<div class="btns"><button class="plein" type="submit">Recevoir un code par e-mail</button>'+
+      (PROV.google?'<button class="vide" type="button" data-p="google">Continuer avec Google</button>':'')+
+      (PROV.apple?'<button class="vide" type="button" data-p="apple">Continuer avec Apple</button>':'')+'</div></form>'+
       '<p class="doux">Pas de compte ? Le connecteur marche avec un compte Closer synchronisé : crée-le dans l\'appli (Réglages, Compte).</p>');
     document.getElementById("f").addEventListener("submit",async function(e){
       e.preventDefault();
-      var em=document.getElementById("em").value.trim(), pw=document.getElementById("pw").value;
-      if(!em||!pw){login("E-mail et mot de passe requis.");return;}
-      var r=await SB.auth.signInWithPassword({email:em,password:pw});
-      if(r.error||!r.data.session){login("E-mail ou mot de passe incorrect.");return;}
-      details(r.data.session.user);
+      var em=document.getElementById("em").value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){login("Adresse e-mail invalide.");return;}
+      // shouldCreateUser: false : on ne crée pas de compte ici, seulement dans l'appli
+      var r=await SB.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});
+      if(r.error){login(/not.found|signups?.not.allowed|otp_disabled/i.test(r.error.message||"")?"Aucun compte Closer avec cette adresse.":"Envoi du code impossible pour le moment. Réessaie dans une minute.");return;}
+      code(em,"");
     });
-    document.getElementById("g").addEventListener("click",async function(){
-      var r=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
-      if(r.error)login("Connexion Google impossible pour le moment.");
+    Array.prototype.forEach.call(corps.querySelectorAll("[data-p]"),function(b){
+      b.addEventListener("click",async function(){
+        var r=await SB.auth.signInWithOAuth({provider:b.dataset.p,options:{redirectTo:location.href}});
+        if(r.error)login("Connexion impossible pour le moment.");
+      });
+    });
+  }
+  function code(em,msg){
+    show('<p>Un code à 6 chiffres vient d\'être envoyé à <strong>'+esc(em)+'</strong>.</p>'+(msg?'<p class="erreur">'+esc(msg)+'</p>':'')+
+      '<form id="c" novalidate><label for="cd">Code reçu</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>'+
+      '<div class="btns"><button class="plein" type="submit">Valider</button><button class="vide" type="button" id="autre">Changer d\'adresse</button></div></form>');
+    document.getElementById("cd").focus();
+    document.getElementById("autre").addEventListener("click",function(){login("");});
+    document.getElementById("c").addEventListener("submit",async function(e){
+      e.preventDefault();
+      var v=document.getElementById("cd").value.replace(/\D/g,"");
+      if(v.length<6){code(em,"Le code a 6 chiffres.");return;}
+      var r=await SB.auth.verifyOtp({email:em,token:v,type:"email"});
+      if(r.error||!r.data||!r.data.session){code(em,"Code incorrect ou expiré.");return;}
+      details(r.data.session.user);
     });
   }
 
