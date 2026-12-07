@@ -41,6 +41,7 @@ function route(){
   $("fab").setAttribute("aria-label",v==="brouillon"?"Nouvelle note":"Ajouter");
   render();
   document.querySelectorAll("nav.tabs a").forEach(function(a){if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  if(typeof aideRoute==="function")aideRoute();
 }
 
 /* ---------- actions ---------- */
@@ -165,6 +166,7 @@ document.addEventListener("click",function(ev){
     renderSheet();var te=$("sh-title");if(te)te.focus();return;
   }
   if(act&&act.slice(0,3)==="ac-"){acAct(act,b);return;}
+  if(act&&act.slice(0,3)==="gd-"){guideAct(act,b);return;}
   /* Brouillon */
   if(act==="note-open"){openNote(id);return;}
   if(act==="nf-next"||act==="nf-prev"){if(state.nfind)nfGo(state.nfind.i+(act==="nf-next"?1:-1),true);return;}

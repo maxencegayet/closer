@@ -31,7 +31,7 @@ check('univers à jour (outils/univers.py --verifier)', r.returncode == 0, r.std
 # ---------------------------------------------------------------- 2. poids (octets, non compressés)
 # reglages.js : 46000 → 49000 le 6 déc. 2026 (connexion Google / Apple / code par e-mail, logos compris)
 BUDGETS = {'index.html': 14000, 'css/closer.css': 85000, 'css/univers.css': 22000, 'sw.js': 7000,
-           'js/brouillon.js': 62000, 'js/liens.js': 12000, 'js/photo-zoom.js': 9000, 'js/reglages.js': 49000, 'js/cours.js': 16000, 'js/cours-suivi.js': 12000, 'js/actions.js': 38000, 'js/vues.js': 34000,
+           'js/brouillon.js': 62000, 'js/liens.js': 12000, 'js/photo-zoom.js': 9000, 'js/reglages.js': 49000, 'js/cours.js': 16000, 'js/cours-suivi.js': 12000, 'js/guide.js': 16000, 'js/actions.js': 38000, 'js/vues.js': 34000,
            'js/base.js': 30000, 'js/fiche.js': 29000, 'js/sync.js': 26000, 'js/demarrage.js': 9000, 'js/univers.js': 4000, 'js/tete.js': 2400,
            'js/claude.js': 5000, 'js/autoriser.js': 10000, 'css/autoriser.css': 3000}
 trop = {f: os.path.getsize(os.path.join(RACINE, f)) for f, b in BUDGETS.items() if os.path.getsize(os.path.join(RACINE, f)) > b}

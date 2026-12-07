@@ -1549,6 +1549,54 @@ with sync_playwright() as p:
     check('aucune erreur (coche)', not errs, errs)
     c.close()
 
+    # 7 guide. Guide d'utilisation (Réglages › Guide), présentation au premier lancement, bulles d'aide une seule fois
+    c, pg, errs = device(cfg=False)
+    c.add_init_script('window.__CLOSER_AIDE=1;')
+    pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(1200)
+    check('appareil neuf : la présentation s\'ouvre', pg.evaluate("!!sheet&&sheet.kind==='tour'") and 'Bienvenue' in pg.inner_text('#sheet'))
+    for _ in range(3):
+        pg.click('#sheet [data-act="gd-next"]'); pg.wait_for_timeout(150)
+    check('présentation : 4 écrans, le dernier propose « Commencer »', '4 / 4' in pg.inner_text('#sheet') and pg.is_visible('#sheet [data-act="gd-end"]'))
+    pg.click('#sheet [data-act="gd-end"]'); pg.wait_for_timeout(400)
+    check('présentation fermée', pg.evaluate('!sheet'))
+    pg.reload(); pg.wait_for_timeout(1200)
+    check('présentation pas remontrée au lancement suivant', pg.evaluate('!sheet'))
+    pg.evaluate("""()=>{const t=new Date(),z=n=>String(n).padStart(2,'0'),d=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());
+      state.items.set('g1',{kind:'task',title:'Rendre le dossier',cat:'Perso',due:d,done:false,created:1});persistLocal();render();aideRoute();}""")
+    pg.wait_for_timeout(1700)
+    check('bulle d\'aide sur la coche de la tâche', pg.is_visible('.tip') and 'rond' in pg.inner_text('.tip'), pg.evaluate("document.querySelector('.tip')&&document.querySelector('.tip').innerText"))
+    pg.click('.tip [data-act="gd-tip-ok"]'); pg.wait_for_timeout(300)
+    check('bulle fermée et retenue', not pg.query_selector('.tip') and 'coche' in pg.evaluate('tipsSeen()'))
+    pg.evaluate('aideRoute()'); pg.wait_for_timeout(1700)
+    check('une bulle déjà lue ne revient pas', not pg.query_selector('.tip') or 'rond' not in pg.inner_text('.tip'))
+    pg.evaluate("tipHide(false)")
+    pg.evaluate("localStorage.removeItem('closer-tips')")
+    pg.click('#ac-btn'); pg.wait_for_timeout(400)
+    check('pas de bulle par-dessus une fiche ouverte', not pg.query_selector('.tip'))
+    pg.click('#sheet [data-act="gd-open"]'); pg.wait_for_timeout(300)
+    check('Réglages › Guide : 7 fonctions', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 7)
+    pg.click('#sheet [data-act="gd-sec"][data-v="edt"]'); pg.wait_for_timeout(800)
+    check('fiche du guide : capture chargée, légendes numérotées', pg.evaluate("(()=>{const i=document.querySelector('#sheet .gimg');return !!i&&i.complete&&i.naturalWidth===780})()")
+          and pg.eval_on_selector_all('#sheet .gpts li', 'e=>e.length') == 3 and 'Emploi du temps' in pg.inner_text('#sheet h2'))
+    pg.click('#sheet [data-act="gd-sec"][data-v=""]'); pg.wait_for_timeout(200)
+    check('retour à la liste du guide', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 7)
+    # chaque fonction du guide a ses deux captures, et autant de légendes que de repères posés par guide/fabriquer.py
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'guide'))
+    import fabriquer
+    pts = pg.evaluate('Object.fromEntries(GUIDE.map(g=>[g.id,g.pts.length]))')
+    marks = {s['id']: len(s['marks']) for s in fabriquer.SHOTS}
+    check('guide : autant de légendes que de repères sur chaque capture', pts == marks, (pts, marks))
+    manque = [f'{i}-{t}.webp' for i in pts for t in ('clair', 'sombre') if not os.path.exists(os.path.join(os.path.dirname(fabriquer.__file__), f'{i}-{t}.webp'))]
+    check('guide : captures claires et sombres présentes', not manque, manque)
+    # un appareil qui a déjà des éléments ne voit jamais la présentation
+    c2, p2, e2 = device(cfg=False)
+    c2.add_init_script('window.__CLOSER_AIDE=1;')
+    p2.evaluate("localStorage.clear();localStorage.setItem('cap-items-v1',JSON.stringify([['a',{kind:'task',title:'X',cat:'Perso',due:'',done:false,created:1}]]))")
+    p2.reload(); p2.wait_for_timeout(1200)
+    check('éléments déjà là : pas de présentation', p2.evaluate('!sheet') and p2.evaluate("localStorage.getItem('closer-tour')") == '1')
+    check('aucune erreur (guide)', not errs and not e2, errs + e2)
+    c2.close(); c.close()
+
     # 8. Bandeau de mise à jour quand une nouvelle version est en ligne
     c, pg, errs = device(appv_online='9999')
     pg.wait_for_timeout(3200)

@@ -59,6 +59,8 @@ if("launchQueue" in window&&window.launchQueue.setConsumer)window.launchQueue.se
   try{var u=p&&p.targetURL?new URL(p.targetURL):null;if(u&&u.hash&&u.hash!==location.hash)location.hash=u.hash;}catch(e){}
 });
 localMode();
+/* premier lancement : courte présentation (4 écrans), puis les bulles d'aide (js/guide.js) */
+setTimeout(tourMaybe,500);
 
 /* stockage durable : demande au navigateur de ne pas effacer les données de Closer (Safari peut le faire sinon) */
 try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(function(p){if(!p&&navigator.storage.persist)return navigator.storage.persist();}).catch(function(e){logErr("stockage",e);});}catch(e){}
