@@ -226,6 +226,9 @@ function acHTML(){
       (setOpen.a2hs?'<ol class="sdetail">'+steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol>':""));
   }
 
+  /* 4 bis. Claude (connecteur, js/claude.js) */
+  if(typeof claudeGroup==="function")h+=claudeGroup();
+
   /* 5. Mes données */
   // dernière sauvegarde exportée : copie de secours, utile même avec un compte (Supabase gratuit n'a pas de sauvegarde automatique)
   var age=exportAge(), vieux=state.items.size>=10&&(age===null||age>30);

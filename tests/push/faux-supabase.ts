@@ -8,10 +8,11 @@ const col = (r: Row, c: string) => c.startsWith("data->>") ? r.data?.[c.slice(7)
 
 class Query {
   op = "select"; val: any = null; f: ((r: Row) => boolean)[] = []; one = ""; picked = false; span: [number, number] | null = null;
-  constructor(public t: string) {}
+  constructor(public t: string, public uid = "") {}
   select(_c?: string) { if (!this.picked) this.op = "select"; return this; }
   insert(v: Row) { this.op = "insert"; this.val = v; this.picked = true; return this; }
   update(v: Row) { this.op = "update"; this.val = v; this.picked = true; return this; }
+  upsert(v: Row) { this.op = "upsert"; this.val = v; this.picked = true; return this; }
   delete() { this.op = "delete"; this.picked = true; return this; }
   eq(c: string, v: any) { this.f.push((r) => col(r, c) === v); return this; }
   in(c: string, v: any[]) { this.f.push((r) => v.includes(col(r, c))); return this; }
@@ -20,7 +21,13 @@ class Query {
   maybeSingle() { this.one = "maybe"; return this; }
   single() { this.one = "single"; return this; }
   run() {
-    const T = db[this.t], hit = (r: Row) => this.f.every((g) => g(r));
+    const T = db[this.t], hit = (r: Row) => (!this.uid || r.user_id === this.uid) && this.f.every((g) => g(r));   // uid : règles RLS simulées
+    if (this.op === "upsert") {
+      if (this.uid && this.val.user_id !== this.uid) return { data: null, error: { code: "42501", message: "row-level security" } };
+      const cur = T.find((r) => r.user_id === this.val.user_id && r.id === this.val.id);
+      if (cur) Object.assign(cur, this.val, { updated_at: Date.now() }); else T.push({ ...this.val, updated_at: Date.now() });
+      return { data: null, error: null };
+    }
     if (this.op === "insert") {
       const row = { sent_at: new Date().toISOString(), ...this.val };
       // clé unique de closer_push_sent : un même rappel ne s'enregistre qu'une fois
@@ -37,6 +44,17 @@ class Query {
   }
   then(ok: (v: any) => any, ko?: (e: any) => any) { try { return Promise.resolve(this.run()).then(ok, ko); } catch (e) { return Promise.reject(e).then(ok, ko); } }
 }
-// jetons de session factices : « jwt-<id> » = utilisateur <id> connecté
-const auth = { getUser: async (jwt: string) => jwt.startsWith("jwt-") ? { data: { user: { id: jwt.slice(4) } }, error: null } : { data: { user: null }, error: { message: "jeton invalide" } } };
-export function createClient(_url: string, _key: string) { return { from: (t: string) => new Query(t), auth }; }
+// jetons de session factices : « jwt-<id> » = utilisateur <id> connecté ; ou un vrai format JWT (en-tête.charge.signature)
+// dont la signature vaut « ok » (sub = utilisateur)
+function sub(jwt: string): string {
+  if (jwt.startsWith("jwt-")) return jwt.slice(4);
+  const p = jwt.split(".");
+  if (p.length !== 3 || p[2] !== "ok") return "";
+  try { return JSON.parse(atob(p[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch { return ""; }
+}
+const auth = { getUser: async (jwt: string) => sub(jwt) ? { data: { user: { id: sub(jwt) } }, error: null } : { data: { user: null }, error: { message: "jeton invalide" } } };
+// deno-lint-ignore no-explicit-any
+export function createClient(_url: string, _key: string, opts?: any) {
+  const h = opts?.global?.headers?.Authorization || "", uid = h ? sub(h.replace(/^Bearer /, "")) : "";
+  return { from: (t: string) => new Query(t, uid), auth };
+}

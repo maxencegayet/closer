@@ -942,3 +942,7 @@ details.hint p{margin:8px 0 0}
 .tip-a{position:absolute;top:-6px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
 .tip.up .tip-a{top:auto;bottom:-6px}
 @media (prefers-reduced-motion:reduce){.tip,.tip.up{transform:none;transition:opacity 120ms ease}}
+
+/* Réglages › Claude (js/claude.js) : l'adresse du connecteur, coupée proprement */
+.sdetail code{display:block;word-break:break-all;font-size:13px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.sdetail .btn.small{margin:4px 0}
