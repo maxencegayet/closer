@@ -24,6 +24,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 - **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.
 - **Notifications** : rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et récap du soir (ce qui est prévu demain), envoyés par une fonction Supabase (Web Push, sans service tiers).
 - **Emploi du temps** : import du lien iCal (.ics) de l'école, de Google Agenda ou de Calendrier Apple (fonction Supabase `closer-cours`) ; vue « Emploi du temps » sur le Jour, devoir créé depuis un cours, cours modifiés signalés, rappel avant chaque cours. Closer n'exporte plus ses tâches vers un calendrier (retiré le 6 déc. 2026).
+- **Connecteur Claude** : un serveur MCP (fonction Supabase `closer-mcp`) que l'on ajoute dans Claude comme connecteur personnalisé ; on se connecte avec son compte Closer (serveur OAuth 2.1 de Supabase Auth, page `autoriser.html`), puis Claude peut lister, ajouter, cocher ou supprimer tâches, devoirs, habitudes, objectifs et notes, et lire l'emploi du temps. Chaque requête passe par le jeton de l'utilisateur (règles RLS), avec des limites propres au connecteur dans la base (`supabase/connecteur-claude.sql`).
 - **Apparence** : clair par défaut, sombre ou automatique (comme le téléphone), au choix dans les Réglages.
 - **Univers** : six ambiances de couleurs, chacune avec sa matière (grès, chêne, marbre, albâtre, terre cuite, ardoise), déclinées dans toute l'appli, en clair comme en sombre ; contrastes vérifiés automatiquement.
 

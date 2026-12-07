@@ -906,3 +906,7 @@ details.hint p{margin:8px 0 0}
 .cinfo b{font-size:20px;letter-spacing:-.01em;color:var(--ink)}
 .csrap{background:var(--surface);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .csrap .sl{flex:1;min-width:140px;font-weight:500}
+
+/* Réglages › Claude (js/claude.js) : l'adresse du connecteur, coupée proprement */
+.sdetail code{display:block;word-break:break-all;font-size:13px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.sdetail .btn.small{margin:4px 0}
