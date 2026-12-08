@@ -350,13 +350,6 @@ function noteHtml(d){
   var t=String(d.text||"");
   return d.html&&d.hk===hsh(t)?rteClean(d.html):rteFromText(t);
 }
-// curseur ↔ position dans le texte brut
-function rteOffsets(root){
-  var sel=window.getSelection();if(!sel||!sel.rangeCount)return [0,0];
-  var r=sel.getRangeAt(0);if(!root.contains(r.startContainer))return [0,0];
-  function at(node,off){var x=document.createRange();x.setStart(root,0);x.setEnd(node,off);var d=document.createElement("div");d.appendChild(x.cloneContents());return rteText(d).length;}
-  return [at(r.startContainer,r.startOffset),at(r.endContainer,r.endOffset)];
-}
 function rteSelect(root,a,b){
   var map=[];rteText(root,map);
   function pos(o){
@@ -846,7 +839,6 @@ function phAdd(files,kind){
   });},Promise.resolve()).then(function(){phFlush();}).catch(function(e){logErr("photos",e&&(e.name+" "+e.message)||e);showToast("Impossible d'ajouter ce fichier",true);});
 }
 // boutons Photos, Appareil photo et Fichiers de la barre (comme Notion) : chacun ouvre directement son sélecteur
-var ATT_DOCS=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.key,.pages,.numbers,.txt,.rtf,.csv,.odt,.ods,.odp,.zip,.epub,.md";
 document.addEventListener("change",function(ev){
   var t=ev.target;if(!t||!/^att-(any|photos|cam|file)$/.test(t.id||""))return;
   var fs=t.files;if(fs&&fs.length)phAdd(fs,t.id==="att-file"?"file":"img");   // « img » : les images deviennent des photos, le reste des fichiers

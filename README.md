@@ -33,7 +33,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 
 | Sujet | Choix |
 |---|---|
-| Interface | HTML, CSS et JavaScript, sans framework ni étape de compilation : la page, deux feuilles de style et 9 fichiers JavaScript par domaine |
+| Interface | HTML, CSS et JavaScript, sans framework ni étape de compilation : la page, deux feuilles de style et un fichier JavaScript par domaine (dossier `js/`) |
 | Stockage | `localStorage` sur l'appareil, toujours ; le compte s'y ajoute sans le remplacer |
 | Comptes et synchro | Supabase (projet dédié à Closer) : authentification, base PostgreSQL, règles d'accès par utilisateur (RLS) |
 | Synchronisation | Élément par élément : seuls les éléments modifiés sont envoyés ; les suppressions se propagent ; l'heure de modification est posée par le serveur pour ne pas dépendre de l'horloge des appareils. En cas de conflit sur une note, les deux versions sont gardées ; une modification l'emporte sur une suppression |
