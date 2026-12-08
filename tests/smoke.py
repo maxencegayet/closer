@@ -1578,12 +1578,12 @@ with sync_playwright() as p:
     pg.click('#ac-btn'); pg.wait_for_timeout(400)
     check('pas de bulle par-dessus une fiche ouverte', not pg.query_selector('.tip'))
     pg.click('#sheet [data-act="gd-open"]'); pg.wait_for_timeout(300)
-    check('Réglages › Guide : 7 fonctions', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 7)
+    check('Réglages › Guide : 8 fonctions', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 8)
     pg.click('#sheet [data-act="gd-sec"][data-v="edt"]'); pg.wait_for_timeout(800)
     check('fiche du guide : capture chargée, légendes numérotées', pg.evaluate("(()=>{const i=document.querySelector('#sheet .gimg');return !!i&&i.complete&&i.naturalWidth===780})()")
           and pg.eval_on_selector_all('#sheet .gpts li', 'e=>e.length') == 3 and 'Emploi du temps' in pg.inner_text('#sheet h2'))
     pg.click('#sheet [data-act="gd-sec"][data-v=""]'); pg.wait_for_timeout(200)
-    check('retour à la liste du guide', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 7)
+    check('retour à la liste du guide', pg.eval_on_selector_all('#sheet [data-act="gd-sec"]', 'e=>e.length') == 8)
     # chaque fonction du guide a ses deux captures, et autant de légendes que de repères posés par guide/fabriquer.py
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'guide'))
     import fabriquer
