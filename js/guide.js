@@ -23,7 +23,10 @@ var GUIDE=[
    pts:["Recherche : le mot est surligné dans la liste et dans la note.","Dossiers : « Gérer » pour en créer.","Touche une note pour l'ouvrir, glisse-la vers la gauche pour la supprimer."]},
   {id:"compte",t:"Synchronisation",s:"Sur tous tes appareils",ic:"user",
    txt:"Sans compte, tout reste sur cet appareil. Avec un compte, tes éléments passent tout seuls de ton téléphone à ton ordinateur, et tu reçois les rappels. Pour te connecter : Réglages › Se connecter ou créer un compte.",
-   pts:["Connexion avec Google, en un geste.","Ou ton adresse e-mail.","Tu reçois un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte se crée tout seul la première fois."]}
+   pts:["Connexion avec Google, en un geste.","Ou ton adresse e-mail.","Tu reçois un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte se crée tout seul la première fois."]},
+  {id:"claude",t:"Closer dans Claude",s:"Demande à Claude, l'appli suit",ic:"claude",
+   txt:"Avec un compte Closer, ajoute Closer comme connecteur dans Claude : écris « ajoute un devoir de maths pour jeudi » ou « qu'est-ce que j'ai cette semaine ? », et tout arrive dans Closer. Des exemples sur maxencegayet.github.io/closer/claude.html.",
+   pts:["Réglages › Claude (connecte-toi d'abord à ton compte).","Les étapes, à suivre dans Claude : Personnaliser › Connecteurs.","L'adresse à coller dans Claude. « Copier l'adresse » juste en dessous, puis un lien vers des exemples et une page à partager."]}
 ];
 var TOUR_KEY="closer-tour", TIPS_KEY="closer-tips", TIPS_ON="closer-tips-on";
 /* 7 déc. (Maxence) : les bulles ne s'affichent que si on les demande dans le guide (interrupteur « Bulles d'aide ») */
@@ -48,6 +51,7 @@ function guideHTML(dr){
     '<ol class="gpts">'+g.pts.map(function(p,k){return '<li><span class="gnum" aria-hidden="true">'+(k+1)+'</span><span>'+esc(p)+'</span></li>';}).join("")+'</ol>'+
     '<p class="gtxt">'+esc(g.txt)+'</p>';
   if(g.id==="edt"&&typeof coursOn==="function"&&coursOn()&&!coursUrl())h+='<button type="button" class="btn" data-act="set-cours">Ajouter mon emploi du temps</button>';
+  if(g.id==="claude")h+='<a class="btn" href="claude.html" target="_blank" rel="noopener">Voir des exemples</a>';
   if(nx)h+='<button type="button" class="btn ghost" data-act="gd-sec" data-v="'+nx.id+'">Suivant : '+esc(nx.t)+'</button>';
   return h;
 }

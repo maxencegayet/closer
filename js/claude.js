@@ -1,6 +1,6 @@
 /* ---------- Réglages › Claude : utiliser Closer depuis Claude (connecteur MCP, 7 déc. 2026) ----------
    La fonction Supabase « closer-mcp » est un connecteur que l'utilisateur ajoute dans Claude
-   (Réglages › Connecteurs › Ajouter un connecteur personnalisé). Il se connecte avec son compte Closer
+   (Personnaliser › Connecteurs › Ajouter un connecteur personnalisé ; page publique : claude.html). Il se connecte avec son compte Closer
    sur autoriser.html, puis peut demander à Claude d'ajouter, cocher ou lister ses éléments.
    Ici : les étapes, l'adresse à copier, et les accès donnés (avec « Retirer l'accès »). */
 IC.claude='<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>';
@@ -21,13 +21,14 @@ function claudeGroup(){
     else{
       if(clGrants===null)claudeGrants();
       rows+='<div class="sdetail"><ol>'+
-        '<li>Dans Claude (claude.ai ou l\'appli), ouvre <b>Réglages › Connecteurs</b> et touche <b>Ajouter un connecteur personnalisé</b>.</li>'+
+        '<li>Dans Claude (claude.ai ou l\'appli), ouvre <b>Personnaliser › Connecteurs</b>, puis <b>Ajouter › Ajouter un connecteur personnalisé</b>.</li>'+
         '<li>Nom : <b>Closer</b>. Adresse : celle ci-dessous.</li>'+
         '<li>Touche <b>Connecter</b>, connecte-toi avec ton compte Closer et touche <b>Autoriser</b>.</li>'+
         '<li>Écris par exemple : « ajoute un devoir de maths pour jeudi » ou « qu\'est-ce que j\'ai demain ? ».</li></ol>'+
         '<p class="u-m0b4"><code>'+esc(CLAUDE_URL)+'</code></p>'+
         '<button type="button" class="btn ghost small" data-act="cl-copy">Copier l\'adresse</button>'+
-        '<p>Claude peut voir et modifier tes tâches, devoirs, habitudes, objectifs et notes, et lire ton emploi du temps. Il ne touche ni à tes réglages, ni à tes photos, ni à ton compte. Ce qu\'il supprime va dans « Récemment supprimés ». Ce que Claude lit est envoyé à Anthropic pour te répondre. Il faut un abonnement Claude qui permet les connecteurs personnalisés.</p>';
+        '<p><a class="cl-page" href="claude.html" target="_blank" rel="noopener">Des exemples de demandes, et la page à partager</a></p>'+
+        '<p>Claude peut voir et modifier tes tâches, devoirs, habitudes, objectifs et notes, et lire ton emploi du temps. Il ne touche ni à tes réglages, ni à tes photos, ni à ton compte. Ce qu\'il supprime va dans « Récemment supprimés ». Ce que Claude lit est envoyé à Anthropic pour te répondre. Ça marche avec tous les abonnements Claude, Free compris (un seul connecteur personnalisé en Free).</p>';
       if(clGrants&&clGrants.length)rows+='<p><b>Accès donnés</b></p>'+clGrants.map(function(g){return '<button type="button" class="btn ghost small" data-act="cl-revoke" data-id="'+esc(g.id)+'">Retirer l\'accès de '+esc(g.name)+'</button>';}).join("");
       rows+='</div>';
     }

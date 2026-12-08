@@ -136,6 +136,10 @@ SHOTS = [
      "marks": [["#nb-list .search", 1, "dedans"], ["#nb-folders", 2, "b", 0], ["#l-notes .nwrap", 3, "dedans"]]},
     {"id": "compte", "go": "location.hash='#jour';state.jmode='jour';route();document.getElementById('ac-btn').click();setTimeout(()=>{const b=document.querySelector('#sheet [data-act=ac-form]');if(b)b.click();},700);", "wait": 2000, "y": 144,
      "marks": [["#sheet [data-act='ac-oauth'][data-v='google']", 1, "dedans"], ["#sheet input[type=email]", 2, "dedans"], ["#sheet .stack [type=submit]", 3, "dedans"]]},
+    # Réglages › Claude, ouvert, avec un compte connecté fictif (le faux Supabase n'a pas d'OAuth : pas de liste d'accès)
+    {"id": "claude", "go": "location.hash='#jour';state.jmode='jour';route();setOpen.claude=true;document.getElementById('ac-btn').click();"
+           "setTimeout(()=>{SU={id:'demo',email:'lea@exemple.fr'};CLAUDE_URL='https://jnhykrfvoqyjbajmcwny.supabase.co/functions/v1/closer-mcp';renderSheet();const r=document.querySelector('#sheet [data-act=cl-open]');if(r)document.getElementById('sheet').scrollTop=r.offsetTop-16;},600);", "wait": 1400,
+     "marks": [["#sheet [data-act='cl-open']", 1, "dedans"], ["#sheet .sdetail ol li:first-child", 2, "g", 0], ["#sheet .sdetail code", 3, "hd", 22]]},
 ]
 
 

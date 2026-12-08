@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- Page publique : présente le connecteur Claude de Closer (fonction Supabase closer-mcp).
+     Même politique de sécurité que le reste du site : aucun script en ligne, rien d'externe. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Closer dans Claude · ton agenda d'étudiant, en parlant</title>
+<meta name="description" content="Relie Closer à Claude en trois étapes : demande-lui d'ajouter un devoir, de te dire ta semaine ou de planifier tes révisions, et tout arrive dans l'appli.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Closer">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://maxencegayet.github.io/closer/claude.html">
+<meta property="og:title" content="Closer dans Claude">
+<meta property="og:description" content="Demande à Claude d'ajouter un devoir ou de te dire ta semaine : tout arrive dans Closer.">
+<meta property="og:image" content="https://maxencegayet.github.io/closer/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/claude.css">
+</head>
+<body>
+<header class="haut">
+  <a class="marque" href="./"><img src="icon-192.png" alt="" width="32" height="32">Closer</a>
+  <a class="btn vide petit" href="./">Ouvrir l'appli</a>
+</header>
+
+<main>
+<section class="une">
+  <div class="une-txt">
+    <p class="sur">Nouveau · connecteur Claude</p>
+    <h1>Parle à Claude, ton agenda suit.</h1>
+    <p class="chapo">Relie Closer à Claude : demande-lui d'ajouter un devoir, de te dire ce qui t'attend cette semaine ou de découper tes révisions. Tout arrive dans Closer, sur ton téléphone et ton ordinateur.</p>
+    <div class="actions">
+      <a class="btn plein" href="#installer">L'ajouter en 3 étapes</a>
+      <a class="btn vide" href="#exemples">Voir des exemples</a>
+    </div>
+  </div>
+
+  <figure class="conv" aria-label="Exemple de conversation avec Claude">
+    <div class="bulle moi">J'ai un partiel de stats vendredi. Fais-moi un planning de révisions et mets-le dans Closer.</div>
+    <div class="outil"><span class="point"></span>Closer · ajouter une tâche ×3</div>
+    <div class="bulle lui">
+      <p>C'est fait, trois séances dans Closer :</p>
+      <ul class="taches">
+        <li><span class="rond"></span><span>Revoir les chapitres 1 à 3<small>Statistiques · mercredi</small></span></li>
+        <li><span class="rond"></span><span>Annales 2024 et 2025<small>Statistiques · jeudi</small></span></li>
+        <li><span class="rond"></span><span>Fiche de formules<small>Statistiques · vendredi 8 h</small></span></li>
+      </ul>
+      <p>Jeudi tu as déjà Statistiques de 9 h à 12 h : j'ai gardé les annales pour l'après-midi.</p>
+    </div>
+  </figure>
+</section>
+
+<section id="installer" class="bloc">
+  <h2>L'ajouter en 3 étapes</h2>
+  <p class="intro">Il te faut un compte Closer (dans l'appli : Réglages › Se connecter) et un compte Claude. Les connecteurs personnalisés marchent sur tous les abonnements, Free compris (un seul connecteur en Free).</p>
+  <ol class="etapes">
+    <li>
+      <span class="num">1</span>
+      <h3>Ouvre les connecteurs de Claude</h3>
+      <p>Sur claude.ai ou dans l'appli Claude : <b>Personnaliser › Connecteurs</b>, puis <b>Ajouter › Ajouter un connecteur personnalisé</b>.</p>
+      <a class="lien" href="https://claude.ai/customize/connectors" rel="noopener" target="_blank">Ouvrir les connecteurs de Claude</a>
+    </li>
+    <li>
+      <span class="num">2</span>
+      <h3>Colle l'adresse de Closer</h3>
+      <p>Nom : <b>Closer</b>. Adresse du serveur :</p>
+      <div class="adresse"><code id="url">https://jnhykrfvoqyjbajmcwny.supabase.co/functions/v1/closer-mcp</code><button type="button" class="btn plein petit" id="copier">Copier</button></div>
+      <p class="doux">Puis touche <b>Ajouter</b>. Laisse les réglages de connexion tels quels.</p>
+    </li>
+    <li>
+      <span class="num">3</span>
+      <h3>Connecte ton compte Closer</h3>
+      <p>Touche <b>Connecter</b> : une page de Closer s'ouvre. Entre ton e-mail, tape le code reçu, puis touche <b>Autoriser</b>. C'est prêt.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="exemples" class="bloc">
+  <h2>Quoi lui demander</h2>
+  <p class="intro">Écris comme tu parles. Claude choisit seul ce qu'il faut faire dans Closer.</p>
+  <ul class="exemples">
+    <li><q>Ajoute un devoir de maths pour jeudi.</q><span>Le devoir apparaît dans Tâches, rangé en Maths, avec la date.</span></li>
+    <li><q>Qu'est-ce que j'ai cette semaine ?</q><span>Tes cours, tes devoirs et tes tâches, jour par jour.</span></li>
+    <li><q>J'ai rendu le dossier de finance, coche-le.</q><span>La tâche est cochée, la barre du Jour avance.</span></li>
+    <li><q>Crée une habitude sport, 3 fois par semaine.</q><span>L'habitude est prête à cocher sur le Jour.</span></li>
+    <li><q>Je veux décrocher un stage d'ici mars : découpe ça en étapes.</q><span>Un objectif avec son échéance et ses étapes, dans Progrès.</span></li>
+    <li><q>Résume ma note de finance, chapitre 3.</q><span>Claude lit tes notes du Brouillon pour t'aider à réviser.</span></li>
+  </ul>
+</section>
+
+<section class="bloc">
+  <h2>Ce que Claude peut faire, et pas</h2>
+  <div class="deux">
+    <div class="carte">
+      <h3>Il peut</h3>
+      <ul class="coches">
+        <li>Voir, ajouter, modifier et cocher tes tâches et devoirs</li>
+        <li>Suivre tes habitudes et tes objectifs</li>
+        <li>Lire ton emploi du temps</li>
+        <li>Lire et écrire des notes du Brouillon</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Il ne peut pas</h3>
+      <ul class="croix">
+        <li>Toucher à tes réglages, tes photos ou ton compte</li>
+        <li>Effacer pour de bon : ce qu'il supprime va dans «&nbsp;Récemment supprimés&nbsp;»</li>
+        <li>Voir les données d'un autre compte</li>
+      </ul>
+    </div>
+  </div>
+  <p class="doux">Ce que Claude lit dans Closer est envoyé à Anthropic pour te répondre. Tu peux retirer l'accès à tout moment dans Closer (Réglages › Claude) ou dans Claude.</p>
+</section>
+
+<section class="bloc fin">
+  <h2>Pas encore sur Closer ?</h2>
+  <p>Tâches, devoirs, habitudes, objectifs et emploi du temps au même endroit. Dans le navigateur, ou installé sur ton téléphone et ton ordinateur.</p>
+  <a class="btn plein" href="./">Ouvrir Closer</a>
+</section>
+</main>
+
+<footer class="bas">
+  <p>Closer, une appli de <a href="https://github.com/maxencegayet/closer" rel="noopener">Maxence Gayet</a>. Le connecteur suit le protocole MCP et la connexion OAuth 2.1.</p>
+</footer>
+<script src="js/claude-page.js"></script>
+</body>
+</html>
