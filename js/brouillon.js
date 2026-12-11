@@ -292,6 +292,7 @@ function rteText(root,map){
     for(var c=n.firstChild;c;c=c.nextSibling){
       if(c.nodeType===3){var t=c.data.replace(/ /g," ").replace(/​/g,"");if(map)map.push([out.length,c]);if(t){out+=t;start=false;blockEnd=false;}}
       else if(c.nodeType===1){
+        if(c.classList.contains("ncap"))continue;   // légende de photo : affichée, rangée dans data-c
         if(c.tagName==="IMG"){start=false;blockEnd=false;continue;}
         if(c.tagName==="A"&&c.classList.contains("natt")){var nm=c.getAttribute("data-n")||"";out+=nm;start=false;blockEnd=false;continue;}
         if(c.tagName==="BR"){if(c===n.lastChild&&(n===root||rteBlock(n))&&!start)continue;nl(false);}   // <br> de fin de ligne : invisible
@@ -318,10 +319,11 @@ function rteClean(html){
       if(c.nodeType!==1)continue;
       var tag=c.tagName;
       if(tag==="BR"){parent.appendChild(document.createElement("br"));continue;}
+      if(c.classList.contains("ncap"))continue;
       // photo ou fichier joint : seulement son identifiant (le contenu est rangé à part, voir « pièces jointes »)
       if((tag==="IMG"||(tag==="A"&&c.classList.contains("natt")))&&/^[a-z0-9]{6,40}$/i.test(c.getAttribute("data-p")||"")){
         var at=document.createElement(tag==="IMG"?"img":"a");at.setAttribute("data-p",c.getAttribute("data-p"));
-        if(tag==="IMG"){at.className="nimg";at.setAttribute("alt","");var pw=phW(c.getAttribute("data-w"));if(pw)at.setAttribute("data-w",String(pw));}
+        if(tag==="IMG"){at.className="nimg";at.setAttribute("alt","");var pw=phW(c.getAttribute("data-w"));if(pw)at.setAttribute("data-w",String(pw));var pc=String(c.getAttribute("data-c")||"").replace(/\s+/g," ").trim().slice(0,200);if(pc)at.setAttribute("data-c",pc);}
         else{at.className="natt";at.setAttribute("data-n",String(c.getAttribute("data-n")||"Fichier").slice(0,120));at.setAttribute("data-s",String(+c.getAttribute("data-s")||0));at.setAttribute("contenteditable","false");at.textContent=at.getAttribute("data-n");}
         parent.appendChild(at);continue;
       }
@@ -383,6 +385,7 @@ function rteSelect(root,a,b){
 // enregistre le contenu de l'éditeur dans la note
 function rteSave(el){
   var id=state.noteOpen,d=get(id);if(!d||!el)return;
+  if(typeof phDeco==="function")phDeco(el);
   var t=rteText(el);
   if(t.length>20000){showToast("Note trop longue : 20 000 caractères au plus",true);}
   d.text=t;d.html=rteClean(el.innerHTML);d.hk=hsh(t);
@@ -744,6 +747,7 @@ function phSize(n){n=+n||0;return n<1024*1024?Math.max(1,Math.round(n/1024))+" K
 // affiche les photos et pièces jointes d'un éditeur
 function phHydrate(root){
   if(!root)return;
+  if(typeof phDeco==="function")phDeco(root);
   Array.prototype.forEach.call(root.querySelectorAll("img.nimg[data-p]"),function(im){
     if(im.getAttribute("src"))return;
     im.classList.add("loading");
@@ -820,7 +824,7 @@ function phPics(el){   // photos posées directement dans ce bloc, s'il ne conti
   var ps=[];
   for(var c=el.firstChild;c;c=c.nextSibling){
     if(c.nodeType===1&&c.tagName==="IMG"&&c.classList.contains("nimg"))ps.push(c);
-    else if(c.nodeType===1&&c.tagName==="BR")continue;
+    else if(c.nodeType===1&&(c.tagName==="BR"||c.classList.contains("ncap")))continue;
     else if(c.nodeType===3&&!c.data.replace(/[\s​]/g,""))continue;
     else return null;
   }
@@ -891,6 +895,8 @@ function phRead(f,n){
 }
 function phAdd(files,kind){
   files=Array.prototype.slice.call(files||[]);if(!files.length)return;
+  // 11 déc. : plusieurs photos choisies d'un coup : deux par ligne
+  var duo=kind!=="file"&&files.filter(phIsImg).length>1;
   files.reduce(function(p,f0){return p.then(function(){return phRead(f0).catch(function(e){
     logErr("photos lecture",e&&(e.name+" "+e.message)||e);
     showToast("Chrome n'a pas pu lire « "+shortT(f0.name)+" ». Enregistre-la d'abord sur le Bureau, puis ajoute-la depuis là",true);
@@ -905,7 +911,7 @@ function phAdd(files,kind){
       var id=newId(),type=isImg?"image/jpeg":(f.type||"application/octet-stream");
       return phPut(id,{blob:b,type:type,name:f.name}).then(function(){
         var q=phQ();q.push(id);phQset(q);
-        if(isImg){var im=document.createElement("img");im.className="nimg";im.setAttribute("data-p",id);im.alt="";phInsert(im);}
+        if(isImg){var im=document.createElement("img");im.className="nimg";im.setAttribute("data-p",id);im.alt="";if(duo)phSetW(im,50);phInsert(im);}
         else{var a=document.createElement("a");a.className="natt";a.setAttribute("data-p",id);a.setAttribute("data-n",f.name||"Fichier");a.setAttribute("data-s",String(b.size||f.size||0));phInsert(a);}
       });
     });
@@ -926,73 +932,4 @@ function phWait(im){
    Au choix dans le plein écran (Petite, Moyenne, Grande, Pleine largeur) ou, sur ordinateur, en tirant la poignée. */
 function phW(v){v=Math.round((+v||0)/5)*5;return v>=15&&v<100?v:0;}
 function phSetW(im,w){w=phW(w);if(w)im.setAttribute("data-w",String(w));else im.removeAttribute("data-w");}
-// 11 déc. : deux photos sur une même ligne (une ligne = un bloc qui ne contient que des photos)
-function phPair(im){   // la photo voisine (ligne juste au-dessus, sinon juste en dessous ; lignes vides ignorées) avec qui se mettre côte à côte
-  var line=im.parentNode,ps=phPics(line);if(!ps||ps.length!==1)return null;
-  function look(dir){var e=line[dir];while(phEmpty(e))e=e[dir];var q=phPics(e);return q&&q.length===1?e:null;}
-  return look("previousElementSibling")||look("nextElementSibling");
-}
-function phJoin(im){
-  var other=phPair(im);if(!other)return;
-  var line=im.parentNode,o=phPics(other)[0],before=!!(other.compareDocumentPosition(line)&Node.DOCUMENT_POSITION_FOLLOWING);
-  // trop large pour deux : chacune à la moitié
-  var wa=phW(im.getAttribute("data-w"))||100,wb=phW(o.getAttribute("data-w"))||100;
-  if(wa+wb>100){phSetW(im,50);phSetW(o,50);}
-  // lignes vides entre les deux : retirées
-  for(var e=before?other.nextElementSibling:line.nextElementSibling;e&&e!==(before?line:other);){var n=e.nextElementSibling;if(phEmpty(e))e.remove();e=n;}
-  if(before)other.appendChild(im);else other.insertBefore(im,o);
-  if(!line.querySelector("img,a")&&!line.textContent.trim())line.remove();
-  Array.prototype.forEach.call(other.querySelectorAll(":scope > br"),function(x){x.remove();});
-}
-function phAlone(im){
-  var row=im.parentNode,d=document.createElement("div");
-  row.parentNode.insertBefore(d,im===phPics(row)[0]?row:row.nextSibling);d.appendChild(im);
-}
-var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine"]];
-// toucher une photo : plein écran, avec Supprimer et Enregistrer
-var phFiles={};
-function phView(im){
-  var u=im.getAttribute("src");if(!u)return;
-  var b=$("ne-body");if(b)b.blur();
-  var v=document.createElement("div");v.id="ph-view";v.className="phview";v.setAttribute("role","dialog");v.setAttribute("aria-label","Photo");
-  var cw=phW(im.getAttribute("data-w"));
-  // 1er déc. (Maxence) : les tailles restent cachées derrière « Taille »
-  v.innerHTML='<div class="pvimg"><img alt="" src="'+u+'"></div><div class="pvsize" id="pv-size" role="group" aria-label="Taille dans la note" hidden>'+
-    PH_SIZES.map(function(x){return '<button type="button" data-act="pv-size" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cw)+'">'+x[1]+'</button>';}).join("")+
-    (phPair(im)?'<button type="button" data-act="pv-pair">Côte à côte</button>':'')+
-    ((phPics(im.parentNode)||[]).length>1?'<button type="button" data-act="pv-alone">Seule sur sa ligne</button>':'')+
-    '</div><div class="pvbar">'+
-    '<button type="button" data-act="pv-close">Fermer</button>'+
-    '<button type="button" data-act="pv-sizes" aria-expanded="false" aria-controls="pv-size">Taille</button>'+
-    (navigator.canShare?'<button type="button" data-act="pv-share">Enregistrer</button>':'')+
-    '<button type="button" class="del" data-act="pv-del">Supprimer</button></div>';
-  v._img=im;document.body.appendChild(v);if(typeof pzInit==="function")pzInit(v);
-  requestAnimationFrame(function(){v.classList.add("open");});
-}
-function phViewClose(){var v=$("ph-view");if(!v)return;v.classList.remove("open");setTimeout(function(){v.remove();},180);}
-document.addEventListener("click",function(ev){
-  var im=ev.target.closest&&ev.target.closest("#ne-body img.nimg");
-  if(im){ev.preventDefault();phView(im);return;}
-  var a=ev.target.closest&&ev.target.closest("[data-act]");if(!a)return;
-  var act=a.dataset.act,v=$("ph-view");
-  if(act==="pv-close"){phViewClose();}
-  else if(act==="pv-sizes"&&v){var ps=$("pv-size"),op=ps.hidden;ps.hidden=!op;a.setAttribute("aria-expanded",String(op));}
-  else if((act==="pv-pair"||act==="pv-alone")&&v){
-    var bp=$("ne-body");if(act==="pv-pair")phJoin(v._img);else phAlone(v._img);if(bp)rteSave(bp);phViewClose();
-  }
-  else if(act==="pv-size"&&v){
-    var bs=$("ne-body");phSetW(v._img,+a.dataset.v);if(bs)rteSave(bs);phViewClose();
-  }
-  else if(act==="pv-del"&&v){
-    // 2 déc. : « Annuler » 6 s (la note d'avant est gardée ; le ménage des photos attend la fin du délai)
-    var im2=v._img,w=im2&&im2.parentNode,b=$("ne-body"),nid=state.noteOpen,before=nid?snap(nid):null;
-    if(w&&w!==b&&w.childNodes.length===1)w.remove();else if(im2)im2.remove();
-    if(b)rteSave(b);phViewClose();
-    if(before){showToast("Photo retirée de la note");lastDeleted={id:nid,data:before};}else showToast("Photo retirée de la note",true);
-  }
-  else if(act==="pv-share"&&v){
-    var f=phFiles[v._img.dataset.p];
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
-  }
-});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("ph-view")){ev.stopPropagation();phViewClose();}},true);
+var phFiles={};   // photos et fichiers gardés prêts pour la feuille de partage (voir js/photo-edit.js)
