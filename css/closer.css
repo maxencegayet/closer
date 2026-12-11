@@ -935,3 +935,7 @@ details.hint p{margin:8px 0 0}
 .sdetail code{display:block;word-break:break-all;font-size:13px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
 .sdetail .btn.small{margin:4px 0}
 .sdetail a.cl-page{color:var(--ink);font-weight:700;text-underline-offset:3px}
+/* 11 déc. : deux photos sur une même ligne */
+.ne-body div:has(> img.nimg + img.nimg){display:flex;gap:8px;align-items:flex-start}
+.ne-body div:has(> img.nimg + img.nimg) > img.nimg{min-width:0;flex:0 1 auto}
+.ne-body div:has(> img.nimg + img.nimg) > img.nimg:not([data-w]){flex:1 1 0;width:0}
