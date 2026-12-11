@@ -1016,7 +1016,7 @@ with sync_playwright() as p:
     check('note avec seulement une photo : gardée, « 1 photo » dans la liste', '1 photo' in pg.inner_text('#l-notes'))
     # 11 déc. : photo insérée au curseur (pas tout en bas), deux photos côte à côte
     def shape():
-        return pg.evaluate("document.getElementById('ne-body').innerHTML.replace(/ (src|data-p|alt|class)=\"[^\"]*\"/g,'')")
+        return pg.evaluate("document.getElementById('ne-body').innerHTML.replace(/ (src|data-p|alt|class|style|contenteditable)=\"[^\"]*\"/g,'').replace(/<span><\\/span>/g,'')")
     def caret(w, o):
         pg.evaluate("([w,o])=>{const t=document.getElementById('ne-body');t.focus();const i=rteText(t).indexOf(w)+o;rteSelect(t,i,i);}", [w, o]); pg.wait_for_timeout(80)
     def add_photo(n):
@@ -1040,6 +1040,49 @@ with sync_playwright() as p:
     bx = [pg.query_selector_all('#ne-body img.nimg')[i].bounding_box() for i in (1, 2)]
     check('« Côte à côte » : les deux photos sur une ligne, enregistré', abs(bx[0]['y'] - bx[1]['y']) < 2 and note()['html'].count('<img') == 3)
     check('lignes rangées par erreur dans le bloc d\'une photo : remises après elle', pg.evaluate("rteClean('<b>A</b><div><img class=\"nimg\" data-p=\"abcdef12\"><div>L1</div><div>L2</div></div>')") == '<b>A</b><div><img data-p="abcdef12" class="nimg" alt=""></div><div>L1</div><div>L2</div>')
+    # 11 déc. (suite) : légende, plusieurs photos d'un coup, recadrer, déplacer par appui long
+    pg.click('#ne-body img.nimg >> nth=0'); pg.wait_for_timeout(300)
+    check('plein écran épuré : Fermer, Supprimer en haut ; Taille, Recadrer, Légende en bas', pg.is_visible('#ph-view .pvtop [data-act="pv-close"]') and pg.is_visible('#ph-view .pvtop [data-act="pv-del"]') and pg.eval_on_selector_all('#ph-view .pvtools button', 'e=>e.map(x=>x.textContent)') == ['Taille', 'Recadrer', 'Légende'])
+    pg.click('#ph-view [data-act="pv-caps"]'); pg.wait_for_timeout(150)
+    pg.fill('#pv-cap-in', 'Schéma du cours'); pg.press('#pv-cap-in', 'Enter'); pg.wait_for_timeout(300)
+    check('légende : affichée sous la photo, enregistrée dans la photo, hors du texte de la note', pg.inner_text('#ne-body .ncap') == 'Schéma du cours' and 'data-c="Schéma du cours"' in note()['html'] and 'Schéma' not in note()['text'] and 'ncap' not in note()['html'])
+    pg.click('#ne-body .ncap'); pg.wait_for_timeout(300)
+    check('toucher la légende : la modifier', pg.is_visible('#pv-cap-in') and pg.input_value('#pv-cap-in') == 'Schéma du cours')
+    pg.fill('#pv-cap-in', ''); pg.press('#pv-cap-in', 'Enter'); pg.wait_for_timeout(300)
+    check('légende vidée : retirée', not pg.query_selector('#ne-body .ncap:not(:empty)') and 'data-c' not in note()['html'])
+    caret('Ligne trois', 11)
+    n0 = len(pg.query_selector_all('#ne-body img.nimg'))
+    with pg.expect_file_chooser() as fc: pg.tap('#ne-tools [data-act="att-pick"]')
+    fc.value.set_files(files=[{'name': 'm1.png', 'mimeType': 'image/png', 'buffer': PNG}, {'name': 'm2.png', 'mimeType': 'image/png', 'buffer': PNG}]); pg.wait_for_timeout(1200)
+    ims = pg.query_selector_all('#ne-body img.nimg'); bx = [ims[-2].bounding_box(), ims[-1].bounding_box()]
+    check('deux photos choisies d\'un coup : côte à côte sur une ligne', len(ims) == n0 + 2 and abs(bx[0]['y'] - bx[1]['y']) < 2 and bx[1]['x'] > bx[0]['x'])
+    # recadrer : une photo 400 × 300, coin bas droit tiré jusqu'au milieu, puis pivoter
+    pg.evaluate("""()=>new Promise(ok=>{const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.fillStyle='#c33';x.fillRect(0,0,400,300);c.toBlob(b=>{phAdd([new File([b],'grande.png',{type:'image/png'})],'img');setTimeout(ok,900);},'image/png');})""")
+    big = pg.query_selector_all('#ne-body img.nimg')[-1]; old_id = big.get_attribute('data-p')
+    big.click(); pg.wait_for_timeout(300); pg.click('#ph-view [data-act="pv-crop"]'); pg.wait_for_timeout(400)
+    cb = pg.query_selector('#ph-crop canvas').bounding_box(); hb = pg.query_selector('#ph-crop .crh.br').bounding_box()
+    pg.mouse.move(hb['x'] + hb['width'] - 6, hb['y'] + hb['height'] - 6); pg.mouse.down()
+    pg.mouse.move(cb['x'] + cb['width'] / 2, cb['y'] + cb['height'] / 2, steps=5); pg.mouse.up()
+    pg.click('#ph-crop [data-cr="ok"]'); pg.wait_for_timeout(1000)
+    big = pg.query_selector_all('#ne-body img.nimg')[-1]
+    dims = pg.evaluate("(i=>[i.naturalWidth,i.naturalHeight])", big)
+    check('recadrer : nouvelle photo à la moitié, gardée pour l\'envoi, ancienne remplacée', big.get_attribute('data-p') != old_id and abs(dims[0] - 200) <= 4 and abs(dims[1] - 150) <= 4 and big.get_attribute('data-p') in pg.evaluate("phQ()"), dims)
+    big.click(); pg.wait_for_timeout(300); pg.click('#ph-view [data-act="pv-crop"]'); pg.wait_for_timeout(400)
+    pg.click('#ph-crop [data-cr="rot"]'); pg.wait_for_timeout(100); pg.click('#ph-crop [data-cr="ok"]'); pg.wait_for_timeout(1000)
+    dims = pg.evaluate("(i=>[i.naturalWidth,i.naturalHeight])", pg.query_selector_all('#ne-body img.nimg')[-1])
+    check('pivoter : la photo tourne d\'un quart de tour', abs(dims[0] - 150) <= 4 and abs(dims[1] - 200) <= 4, dims)
+    # déplacer : appui long sur la première photo, puis glisser tout en bas
+    first = pg.query_selector('#ne-body img.nimg'); fid = first.get_attribute('data-p'); first.scroll_into_view_if_needed(); pg.wait_for_timeout(300); fb = first.bounding_box()
+    tc = Touch(c, pg); sx, sy = fb['x'] + fb['width'] / 2, fb['y'] + min(fb['height'] / 2, 20)
+    tc.send('touchStart', [{'x': sx, 'y': sy}]); pg.wait_for_timeout(600)
+    check('appui long sur une photo : elle se soulève', pg.query_selector('#ph-ghost') is not None and pg.query_selector('#ph-drop') is not None)
+    lb = pg.evaluate("(()=>{const r=document.getElementById('ne-body').getBoundingClientRect();return [r.bottom,innerHeight]})()")
+    ty = min(lb[0] + 20, lb[1] - 100)
+    for k in range(1, 6): tc.send('touchMove', [{'x': sx, 'y': sy + (ty - sy) * k / 5}]); pg.wait_for_timeout(30)
+    pg.evaluate("phMv&&phMvAt(phMv.x,99999)")
+    tc.send('touchEnd', []); pg.wait_for_timeout(400)
+    last = pg.query_selector_all('#ne-body img.nimg')[-1].get_attribute('data-p')
+    check('glisser puis lâcher : la photo change de place, enregistré, pas de plein écran', last == fid and not pg.query_selector('#ph-view') and not pg.query_selector('#ph-ghost') and __import__('re').findall(r'data-p="([^"]+)"', note()['html'])[-1] == fid)
     pg.click('[data-act="note-close"]'); pg.wait_for_timeout(300)
     # ménage des photos et fichiers que plus aucune note n'utilise (25 nov., .16)
     pg.evaluate("phPut('orphelin',{blob:new Blob(['x']),type:'text/plain',name:'x.txt'})"); pg.wait_for_timeout(200)

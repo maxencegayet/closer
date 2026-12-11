@@ -3,7 +3,7 @@
    servie depuis l'appareil, sans attendre le réseau. Une nouvelle version = un nouveau VERSION ici (le même que
    <meta name="closer-version"> de index.html, vérifié par tests/qualite.py) : le navigateur voit que ce fichier
    a changé, copie la nouvelle version à côté de l'ancienne, puis bascule d'un coup (jamais un mélange des deux). */
-const VERSION = "2026-12-11.1";
+const VERSION = "2026-12-11.2";
 const CACHE = "closer-" + VERSION;
 const CORE = [
   "./",
@@ -18,6 +18,7 @@ const CORE = [
   "js/brouillon.js",
   "js/liens.js",
   "js/photo-zoom.js",
+  "js/photo-edit.js",
   "js/fiche.js",
   "js/actions.js",
   "js/sync.js",
