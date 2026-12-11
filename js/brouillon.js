@@ -342,9 +342,30 @@ function rteClean(html){
     }
   }
   add(out,tpl.content);
+  phUnnest(out);
   // mises en forme vides : retirées
   Array.prototype.slice.call(out.querySelectorAll("b,i,u,s,span")).reverse().forEach(function(e){if(!e.textContent&&!e.querySelector("br,img,a"))e.remove();});
   return out.innerHTML;
+}
+/* 11 déc. : en écrivant juste à côté d'une photo, les lignes suivantes se rangeaient DANS le bloc de la photo :
+   une photo ajoutée plus bas partait alors tout en bas. Les lignes sont remises après la photo. */
+function phUnnest(root){
+  for(var k=0;k<50;k++){
+    var bad=null;
+    Array.prototype.some.call(root.querySelectorAll("div > img.nimg"),function(im){
+      var p=im.parentNode;if(p===root)return false;for(var c=p.firstChild;c;c=c.nextSibling)if(rteBlock(c)){bad=[p,c];return true;}
+      return false;
+    });
+    if(!bad)return;
+    var p=bad[0],c=bad[1],at=p.nextSibling,par=p.parentNode,run=null;
+    while(c){
+      var n=c.nextSibling;
+      if(rteBlock(c)){run=null;par.insertBefore(c,at);}
+      else if(c.nodeType===3&&!c.data.trim()&&!run){p.removeChild(c);}
+      else{if(!run){run=document.createElement("div");par.insertBefore(run,at);}run.appendChild(c);}
+      c=n;
+    }
+  }
 }
 function noteHtml(d){
   var t=String(d.text||"");
@@ -788,18 +809,70 @@ function phPhoto(f){
     });
   });
 }
+/* 11 déc. (Maxence) : la photo va à l'endroit du curseur, même au milieu d'une ligne ou d'un paragraphe
+   (avant : après le bloc de tout premier niveau, souvent tout en bas). Deux photos côte à côte s'il reste de la place. */
+function phLine(n,body){   // bloc (ligne) qui contient n, ou la note elle-même
+  for(var e=n&&n.nodeType===1?n:n&&n.parentNode;e&&e!==body;e=e.parentNode)if(rteBlock(e))return e;
+  return body;
+}
+function phPics(el){   // photos posées directement dans ce bloc, s'il ne contient rien d'autre (une ligne de photos)
+  if(!el||el.nodeType!==1||el.tagName!=="DIV")return null;
+  var ps=[];
+  for(var c=el.firstChild;c;c=c.nextSibling){
+    if(c.nodeType===1&&c.tagName==="IMG"&&c.classList.contains("nimg"))ps.push(c);
+    else if(c.nodeType===1&&c.tagName==="BR")continue;
+    else if(c.nodeType===3&&!c.data.replace(/[\s​]/g,""))continue;
+    else return null;
+  }
+  return ps.length?ps:null;
+}
+function phEmpty(el){return !!el&&el.nodeType===1&&el.tagName==="DIV"&&!el.textContent.replace(/[\s​]/g,"")&&!el.querySelector("img,a");}
+function phRoom(ps){   // place qui reste sur une ligne de photos (en %), 0 si pleine
+  if(!ps||ps.length!==1)return 0;var w=phW(ps[0].getAttribute("data-w"));
+  return w&&w<=85?100-w:0;
+}
 function phInsert(node){
   var body=$("ne-body");if(!body)return;
   body.focus({preventScroll:true});
-  var s=window.getSelection(),r=phRange&&body.contains(phRange.startContainer)?phRange:null;
+  var s=window.getSelection(),r=phRange&&body.contains(phRange.startContainer)?phRange.cloneRange():null;
   if(!r){r=document.createRange();r.selectNodeContents(body);r.collapse(false);}
-  // dans son propre bloc, après la ligne du curseur
-  var blk=r.startContainer;while(blk&&blk.parentNode!==body)blk=blk.parentNode;
-  var wrap=document.createElement("div");wrap.appendChild(node);
-  var after=document.createElement("div");after.appendChild(document.createElement("br"));
-  if(blk&&blk!==body){body.insertBefore(wrap,blk.nextSibling);}else body.appendChild(wrap);
-  body.insertBefore(after,wrap.nextSibling);
-  var nr=document.createRange();nr.setStart(after,0);nr.collapse(true);s.removeAllRanges();s.addRange(nr);
+  r.collapse(true);
+  var line=phLine(r.startContainer,body),img=node.tagName==="IMG";
+  // à côté d'une photo qui laisse de la place : sur sa ligne (curseur sur la ligne de la photo, ou sur la ligne vide juste dessous)
+  var row=null;
+  if(img){
+    var cand=phPics(line)?line:(phEmpty(line)&&line!==body?line.previousElementSibling:null),room=phRoom(phPics(cand));
+    if(room){row=cand;phSetW(node,Math.max(15,room));}
+  }
+  var wrap,next;
+  if(row){row.appendChild(node);wrap=row;next=row.nextSibling;}
+  else{
+    wrap=document.createElement("div");wrap.appendChild(node);
+    var host=line,a=document.createRange();a.setStart(r.startContainer,r.startOffset);a.setEnd(host,host.childNodes.length);
+    var b=document.createRange();b.setStart(host,0);b.setEnd(r.startContainer,r.startOffset);
+    var has=function(x){var f=x.cloneContents();return !!(f.textContent.replace(/[\s​]/g,"")||(f.querySelector&&f.querySelector("img,a")));};
+    if(host===body){
+      // texte posé directement dans la note : coupé au curseur
+      var rest=has(a)||a.cloneContents().querySelector("div")?a.extractContents():null;
+      body.appendChild(wrap);
+      if(rest){
+        // la suite de la ligne (texte hors bloc) devient sa propre ligne
+        var ln=null;while(rest.firstChild&&!rteBlock(rest.firstChild)){if(!ln)ln=document.createElement("div");ln.appendChild(rest.firstChild);}
+        if(ln&&(ln.textContent.replace(/[\s\u200b]/g,"")||ln.querySelector("img,a")))body.appendChild(ln);
+        body.appendChild(rest);
+      }
+    }else if(!has(a)){host.parentNode.insertBefore(wrap,host.nextSibling);}
+    else if(!has(b)){host.parentNode.insertBefore(wrap,host);}
+    else{
+      // au milieu d'une ligne : coupée en deux, la photo entre les deux
+      var tail=host.cloneNode(false);tail.appendChild(a.extractContents());
+      host.parentNode.insertBefore(wrap,host.nextSibling);host.parentNode.insertBefore(tail,wrap.nextSibling);
+    }
+    next=wrap.nextSibling;
+  }
+  // une ligne où écrire juste après la photo
+  if(!phEmpty(next)){var after=document.createElement("div");after.appendChild(document.createElement("br"));wrap.parentNode.insertBefore(after,wrap.nextSibling);next=after;}
+  var nr=document.createRange();nr.setStart(next,0);nr.collapse(true);s.removeAllRanges();s.addRange(nr);phRange=nr.cloneRange();
   rteSave(body);phHydrate(body);
   try{wrap.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
 }
@@ -853,6 +926,28 @@ function phWait(im){
    Au choix dans le plein écran (Petite, Moyenne, Grande, Pleine largeur) ou, sur ordinateur, en tirant la poignée. */
 function phW(v){v=Math.round((+v||0)/5)*5;return v>=15&&v<100?v:0;}
 function phSetW(im,w){w=phW(w);if(w)im.setAttribute("data-w",String(w));else im.removeAttribute("data-w");}
+// 11 déc. : deux photos sur une même ligne (une ligne = un bloc qui ne contient que des photos)
+function phPair(im){   // la photo voisine (ligne juste au-dessus, sinon juste en dessous ; lignes vides ignorées) avec qui se mettre côte à côte
+  var line=im.parentNode,ps=phPics(line);if(!ps||ps.length!==1)return null;
+  function look(dir){var e=line[dir];while(phEmpty(e))e=e[dir];var q=phPics(e);return q&&q.length===1?e:null;}
+  return look("previousElementSibling")||look("nextElementSibling");
+}
+function phJoin(im){
+  var other=phPair(im);if(!other)return;
+  var line=im.parentNode,o=phPics(other)[0],before=!!(other.compareDocumentPosition(line)&Node.DOCUMENT_POSITION_FOLLOWING);
+  // trop large pour deux : chacune à la moitié
+  var wa=phW(im.getAttribute("data-w"))||100,wb=phW(o.getAttribute("data-w"))||100;
+  if(wa+wb>100){phSetW(im,50);phSetW(o,50);}
+  // lignes vides entre les deux : retirées
+  for(var e=before?other.nextElementSibling:line.nextElementSibling;e&&e!==(before?line:other);){var n=e.nextElementSibling;if(phEmpty(e))e.remove();e=n;}
+  if(before)other.appendChild(im);else other.insertBefore(im,o);
+  if(!line.querySelector("img,a")&&!line.textContent.trim())line.remove();
+  Array.prototype.forEach.call(other.querySelectorAll(":scope > br"),function(x){x.remove();});
+}
+function phAlone(im){
+  var row=im.parentNode,d=document.createElement("div");
+  row.parentNode.insertBefore(d,im===phPics(row)[0]?row:row.nextSibling);d.appendChild(im);
+}
 var PH_SIZES=[[30,"Petite"],[50,"Moyenne"],[75,"Grande"],[0,"Pleine"]];
 // toucher une photo : plein écran, avec Supprimer et Enregistrer
 var phFiles={};
@@ -864,6 +959,8 @@ function phView(im){
   // 1er déc. (Maxence) : les tailles restent cachées derrière « Taille »
   v.innerHTML='<div class="pvimg"><img alt="" src="'+u+'"></div><div class="pvsize" id="pv-size" role="group" aria-label="Taille dans la note" hidden>'+
     PH_SIZES.map(function(x){return '<button type="button" data-act="pv-size" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cw)+'">'+x[1]+'</button>';}).join("")+
+    (phPair(im)?'<button type="button" data-act="pv-pair">Côte à côte</button>':'')+
+    ((phPics(im.parentNode)||[]).length>1?'<button type="button" data-act="pv-alone">Seule sur sa ligne</button>':'')+
     '</div><div class="pvbar">'+
     '<button type="button" data-act="pv-close">Fermer</button>'+
     '<button type="button" data-act="pv-sizes" aria-expanded="false" aria-controls="pv-size">Taille</button>'+
@@ -880,6 +977,9 @@ document.addEventListener("click",function(ev){
   var act=a.dataset.act,v=$("ph-view");
   if(act==="pv-close"){phViewClose();}
   else if(act==="pv-sizes"&&v){var ps=$("pv-size"),op=ps.hidden;ps.hidden=!op;a.setAttribute("aria-expanded",String(op));}
+  else if((act==="pv-pair"||act==="pv-alone")&&v){
+    var bp=$("ne-body");if(act==="pv-pair")phJoin(v._img);else phAlone(v._img);if(bp)rteSave(bp);phViewClose();
+  }
   else if(act==="pv-size"&&v){
     var bs=$("ne-body");phSetW(v._img,+a.dataset.v);if(bs)rteSave(bs);phViewClose();
   }

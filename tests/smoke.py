@@ -1014,6 +1014,33 @@ with sync_playwright() as p:
     pg.set_input_files('#att-any', files=[{'name': 'seule.png', 'mimeType': 'image/png', 'buffer': PNG}]); pg.wait_for_timeout(800)
     pg.click('[data-act="note-close"]'); pg.wait_for_timeout(400)
     check('note avec seulement une photo : gardée, « 1 photo » dans la liste', '1 photo' in pg.inner_text('#l-notes'))
+    # 11 déc. : photo insérée au curseur (pas tout en bas), deux photos côte à côte
+    def shape():
+        return pg.evaluate("document.getElementById('ne-body').innerHTML.replace(/ (src|data-p|alt|class)=\"[^\"]*\"/g,'')")
+    def caret(w, o):
+        pg.evaluate("([w,o])=>{const t=document.getElementById('ne-body');t.focus();const i=rteText(t).indexOf(w)+o;rteSelect(t,i,i);}", [w, o]); pg.wait_for_timeout(80)
+    def add_photo(n):
+        with pg.expect_file_chooser() as fc: pg.tap('#ne-tools [data-act="att-pick"]')
+        fc.value.set_files(files=[{'name': n, 'mimeType': 'image/png', 'buffer': PNG}]); pg.wait_for_timeout(800)
+    pg.click('#fab'); pg.wait_for_timeout(300); pg.keyboard.type('Photos'); pg.keyboard.press('Enter')
+    pg.keyboard.type('Ligne un'); pg.keyboard.press('Enter'); pg.keyboard.type('Ligne deux'); pg.keyboard.press('Enter'); pg.keyboard.type('Ligne trois')
+    caret('Ligne deux', 10); add_photo('p1.png')
+    check('photo ajoutée au curseur (fin de « Ligne deux »), une ligne vide dessous pour écrire', shape().endswith('<div>Ligne deux</div><div><img></div><div><br></div><div>Ligne trois</div>'), shape())
+    caret('Ligne un', 3); add_photo('p2.png')
+    check('photo au milieu d\'une ligne : la ligne est coupée, la photo entre les deux', shape().startswith('Lig<div><img></div><div><br></div><div>ne un</div>'), shape())
+    pg.evaluate("phSetW(document.querySelectorAll('#ne-body img.nimg')[1],50)")
+    caret('Ligne trois', 0); pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(80)
+    add_photo('p3.png')
+    bx = [pg.query_selector_all('#ne-body img.nimg')[i].bounding_box() for i in (1, 2)]
+    check('photo « Moyenne » + nouvelle photo juste dessous : côte à côte sur la même ligne', abs(bx[0]['y'] - bx[1]['y']) < 2 and bx[1]['x'] > bx[0]['x'] + bx[0]['width'] and '<img data-w="50"><img data-w="50">' in shape(), (bx, shape()))
+    pg.click('#ne-body img.nimg >> nth=2'); pg.wait_for_timeout(300); pg.click('[data-act="pv-sizes"]'); pg.click('[data-act="pv-alone"]'); pg.wait_for_timeout(300)
+    bx = [pg.query_selector_all('#ne-body img.nimg')[i].bounding_box() for i in (1, 2)]
+    check('« Seule sur sa ligne » : la photo repasse dessous', bx[1]['y'] > bx[0]['y'] + bx[0]['height'] - 1)
+    pg.click('#ne-body img.nimg >> nth=2'); pg.wait_for_timeout(300); pg.click('[data-act="pv-sizes"]'); pg.click('[data-act="pv-pair"]'); pg.wait_for_timeout(300)
+    bx = [pg.query_selector_all('#ne-body img.nimg')[i].bounding_box() for i in (1, 2)]
+    check('« Côte à côte » : les deux photos sur une ligne, enregistré', abs(bx[0]['y'] - bx[1]['y']) < 2 and note()['html'].count('<img') == 3)
+    check('lignes rangées par erreur dans le bloc d\'une photo : remises après elle', pg.evaluate("rteClean('<b>A</b><div><img class=\"nimg\" data-p=\"abcdef12\"><div>L1</div><div>L2</div></div>')") == '<b>A</b><div><img data-p="abcdef12" class="nimg" alt=""></div><div>L1</div><div>L2</div>')
+    pg.click('[data-act="note-close"]'); pg.wait_for_timeout(300)
     # ménage des photos et fichiers que plus aucune note n'utilise (25 nov., .16)
     pg.evaluate("phPut('orphelin',{blob:new Blob(['x']),type:'text/plain',name:'x.txt'})"); pg.wait_for_timeout(200)
     used = pg.evaluate("Object.keys(phRefs())")
