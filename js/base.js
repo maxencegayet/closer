@@ -14,7 +14,7 @@ var KIND_HINT={
   goal:"Un cap sur plusieurs semaines ou mois, que tu découpes en étapes."
 };
 
-var state={items:new Map(),filter:"Tout",tmenu:false,day:"",showDone:{taches:false,devoirs:false},arr:{taches:false,devoirs:false},mode:"loading",note:"",nfolder:"Toutes",nq:"",noteOpen:null};
+var state={items:new Map(),filter:"Tout",tmenu:false,day:"",showDone:{taches:false,devoirs:false},arr:{taches:false,devoirs:false},mode:"loading",note:"",nfolder:"Toutes",nq:"",tq:"",noteOpen:null};
 var dirty={}, noteTimers={}, lastNoteIds=null;
 var lastDeleted=null, toastTimer=null, focusAfter=null;
 var sheet=null, sheetOpener=null, orderGroups={}, orderModes={};
@@ -238,7 +238,7 @@ function folds(){try{return Object.assign({},FOLD_DEF,JSON.parse(localStorage.ge
 function isFolded(k){return !!folds()[k];}
 function setFold(k,on){var f=folds();f[k]=!!on;try{localStorage.setItem(FOLD_KEY,JSON.stringify(f));}catch(e){}}
 function foldBlock(key,title,count,rowsHtml,cls,extra){
-  var shut=isFolded(key);
+  var shut=isFolded(key)&&!(state.tq&&state.tq.trim()&&/^(taches|devoirs):/.test(key));   // pendant une recherche, tout est déplié
   return '<section class="block fold'+(shut?" shut":"")+'"><button type="button" class="sh fh" data-act="fold" data-id="'+esc(key)+'" aria-expanded="'+!shut+'">'+
     '<h2 class="'+(cls||"")+'">'+esc(title)+'</h2><span class="n">'+count+'</span><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
     (shut?"":'<div class="list">'+rowsHtml+'</div>'+(extra||""))+'</section>';
