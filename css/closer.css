@@ -501,6 +501,7 @@ body.editing .dock{display:none}
 .emptyst b{font-size:18px;letter-spacing:-.01em}
 .emptyst p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
 .emptyst .btn{margin-top:6px}
+.emptyst-b{display:flex;flex-wrap:wrap;gap:8px}
 /* premiers pas */
 .onb{background:var(--surface);border-radius:20px;padding:14px 16px 8px;display:flex;flex-direction:column}
 .onb-h{display:flex;align-items:baseline;gap:10px;padding-bottom:6px}
@@ -906,6 +907,11 @@ details.hint p{margin:8px 0 0}
 .tour-dots{display:flex;justify-content:center;gap:6px}
 .tour-dots i{width:7px;height:7px;border-radius:50%;background:var(--pip);transition:background-color 200ms ease}
 .tour-dots i.on{background:var(--ink)}
+.tour-add{display:flex;flex-direction:column;gap:10px}
+.tour-add p{margin:0;text-align:center;font-weight:600;font-size:15px}
+.tour-ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.tour-a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease}
+.tour-a:active{transform:scale(.97)}
 /* bulle d'aide : posée près de l'élément expliqué, une seule fois */
 .tip{position:fixed;z-index:30;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--pop-shadow);opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 160ms ease,transform 200ms var(--ease-out);pointer-events:auto}
 .tip.up{transform:translateY(4px) scale(.98)}

@@ -148,6 +148,7 @@ with sync_playwright() as p:
         if(!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.id&&document.querySelector('label[for="'+e.id+'"]'))||(e.closest('label')&&e.closest('label').textContent.trim())))bad.push('sans nom : '+(e.id||e.type))});return bad}"""
     r = pg.evaluate(REFS)
     check('à l\'ouverture : références ARIA valides et champs nommés', not r, r)
+    pg.evaluate("state.items.set('q1',{kind:'task',title:'Essai',cat:'Perso',due:'',done:false,created:1});render()")  # Tâches vide : pas de tri
     pg.evaluate("location.hash='#taches'"); pg.wait_for_timeout(250); pg.click('#tsort'); pg.wait_for_timeout(200)
     r = pg.evaluate(REFS) + ([] if pg.get_attribute('#tsort', 'aria-controls') == 'tmenu' else ['menu ouvert sans aria-controls'])
     check('menu « Trier et ranger » ouvert : références valides', not r, r)

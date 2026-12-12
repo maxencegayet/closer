@@ -213,8 +213,11 @@ function stepRep(d,rep,anchor){
 function nextDue(d,rep,anchor){var t=today(),n=stepRep(d,rep,anchor),g=0;while(n<=t&&g++<1500)n=stepRep(n,rep,anchor);return n;}
 var REP_ICON='<svg class="repi" viewBox="0 0 24 24" aria-label="se répète" role="img"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>';
 /* écran vide : ce que c'est, à quoi ça sert, et un bouton pour commencer */
-function emptyState(title,text,label){
-  return '<div class="emptyst"><b>'+esc(title)+'</b><p>'+esc(text)+'</p>'+(label?'<button type="button" class="btn small" data-act="add">'+esc(label)+'</button>':"")+'</div>';
+// 12 déc. : un second bouton facultatif ([libellé, type]), ex. « Créer une habitude » à côté de « Créer un objectif »
+function emptyState(title,text,label,alt){
+  var b=label?'<button type="button" class="btn small" data-act="add">'+esc(label)+'</button>':"";
+  if(alt)b='<div class="emptyst-b">'+b+'<button type="button" class="btn ghost small" data-act="add" data-k="'+alt[1]+'">'+esc(alt[0])+'</button></div>';
+  return '<div class="emptyst"><b>'+esc(title)+'</b><p>'+esc(text)+'</p>'+b+'</div>';
 }
 // 2 déc. : un drapeau (le « ! » dans un rond noir se lisait comme une erreur)
 var BANG='<svg class="bang" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.6M3 2.2h6.2L7.8 4.4l1.4 2.2H3z"/></svg>';

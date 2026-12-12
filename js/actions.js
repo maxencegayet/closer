@@ -194,7 +194,7 @@ document.addEventListener("click",function(ev){
     var kept=takeDraft();
     if(kept){openSheet({mode:"new",kind:kept.kind,draft:kept.draft,restored:true},b);return;}
     dr=blankDraft();
-    var kind=addKind();
+    var kind=b&&b.dataset.k||addKind();
     if(curView==="jour")dr.due=state.day||t;
     if(curView==="taches"&&cats().indexOf(state.filter)>=0)dr.cat=state.filter;
     openSheet({mode:"new",kind:kind,draft:dr},b);return;
