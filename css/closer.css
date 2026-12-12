@@ -270,7 +270,7 @@ mark.cur{background:var(--mark-cur);box-shadow:0 0 0 2px var(--mark-cur)}
 /* fiche d'ajout et de modification */
 .scrim{position:fixed;inset:0;z-index:10;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms;touch-action:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;margin-inline:auto;max-width:620px;height:min(92%,700px);height:min(92dvh,700px);background:var(--bg);border-radius:28px 28px 0 0;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
-  transform:translateY(100%);visibility:hidden;transition:transform 220ms var(--ease-out),visibility 0s 220ms}
+  contain:layout paint;will-change:transform;transform:translateY(100%);visibility:hidden;transition:transform 220ms var(--ease-out),visibility 0s 220ms}
 .sheet-open .scrim{opacity:1;visibility:visible;transition:opacity 320ms ease,visibility 0s}
 .sheet-open .sheet{transform:none;visibility:visible;transition:transform 340ms var(--ease-drawer),visibility 0s}
 .sheet:focus{outline:none}

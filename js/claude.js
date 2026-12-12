@@ -11,7 +11,7 @@ function claudeGrants(){
   SB.auth.oauth.listGrants().then(function(r){
     var l=r&&!r.error&&r.data?(Array.isArray(r.data)?r.data:r.data.grants||[]):[];
     clGrants=l.map(function(g){var c=g.client||{};return {id:c.client_id||c.id||g.client_id||"",name:c.client_name||c.name||"Application"};}).filter(function(g){return g.id;});
-  }).catch(function(){clGrants=[];}).then(function(){clBusy=false;if(sheet&&sheet.kind==="account"&&setOpen.claude)renderSheet();});
+  }).catch(function(){clGrants=[];}).then(function(){clBusy=false;if(sheet&&sheet.kind==="account"&&setOpen.claude)renderSheetSoon();});
 }
 function claudeGroup(){
   if(!acOn())return "";
