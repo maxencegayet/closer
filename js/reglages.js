@@ -30,62 +30,17 @@ var IC={
   opts:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-var NEWS=[
+var NEWS=[  // seules les 10 premières s'affichent : les plus anciennes sont retirées
+  ["12 déc.","Tâches : une recherche en haut de l'onglet (titre, note, matière ou catégorie), dès 6 tâches. Une photo du Brouillon dont l'envoi a échoué repart toute seule. Réglages : « Une remarque ? » regroupe tout, avec « Plutôt par e-mail » si tu préfères."],
+  ["11 déc.","Brouillon : la photo s'ajoute là où est le curseur, deux photos peuvent tenir côte à côte, et l'écran photo est épuré : Taille, Recadrer (et pivoter), Légende. Appui long sur une photo pour la déplacer."],
+  ["8 déc.","Nouveau : Closer dans Claude. Réglages › « Utiliser Closer dans Claude » explique comment ajouter Closer comme connecteur : Claude peut alors noter un devoir, cocher une tâche ou te dire ta journée."],
+  ["7 déc.","Les bulles d'aide ne s'affichent plus toutes seules : active-les dans Réglages › Guide d'utilisation si tu veux les voir."],
   ["7 déc.","Nouveau : Réglages › Guide d'utilisation. Chaque fonction (Jour, tâches, habitudes, objectifs, emploi du temps, Brouillon, synchronisation) expliquée avec une capture annotée. Tu peux y activer des bulles d'aide, affichées une fois sur les boutons clés de chaque écran."],
   ["7 déc.","Connexion plus simple : « Continuer avec Google », ou ton e-mail et un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
   ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
-  ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."],
-  ["2 déc.","Photo en plein écran : les boutons tiennent dans l'écran de l'iPhone et le fond est noir, la note ne se voit plus derrière."],
-  ["1 déc.","Photo en plein écran : pince avec deux doigts pour zoomer sur la photo seule (l'écran ne s'agrandit plus en entier), fais-la glisser d'un doigt, touche deux fois pour zoomer ou revenir. Les tailles sont rangées sous « Taille »."],
-  ["1 déc.","Brouillon : ajoute des liens. Colle une adresse (sur un mot sélectionné, il devient le lien), tape-la puis une espace, ou utilise « Lien » dans « Aa » (⌘K sur Mac). Toucher un lien l'ouvre dans ton navigateur. Sur Mac, les photos choisies depuis « Photos » dans le sélecteur s'ajoutent mieux."],
-  ["1 déc.","Brouillon : les photos d'iPhone (format HEIC) s'ajoutent maintenant depuis le Mac. Nouveau : choisis la taille d'une photo dans la note (Petite, Moyenne, Grande ou Pleine largeur en la touchant ; sur ordinateur, tire aussi la poignée à sa droite)."],
-  ["1 déc.","Correction sur ordinateur (Chrome, appli installée) : activer les notifications ne s'arrête plus sur « no active Service Worker »."],
-  ["28 nov.","Brouillon : toucher une couleur de surlignage déjà active l'enlève, « × » enlève aussi le surlignage d'un bout de passage, et la couleur choisie s'affiche active même avant de taper."],
-  ["27 nov.","L'onglet Objectifs devient « Progrès » : le bilan de ta semaine en tête, puis tes objectifs et tes habitudes. Réglages plus courts, avec « Une remarque ? » pour m'écrire en deux secondes. Fiche d'ajout allégée : « Rappel » et « Répéter » sont sous « Plus d'options » tant que tu ne t'en sers pas."],
-  ["26 nov.","Nouveau : Réglages › Mes données › Récemment supprimés. Ce que tu supprimes y reste 30 jours, même depuis un autre appareil ; « Remettre » le replace où il était. Sur le Jour, le compteur des habitudes compte aussi celles de la semaine."],
-  ["26 nov.","Sécurité renforcée : Closer ne charge plus rien depuis un site extérieur, la page refuse tout envoi vers un site inconnu, et l'import d'une sauvegarde écarte les éléments douteux."],
-  ["26 nov.","Sur iPhone, le champ « Autre date » d'une tâche ou d'un devoir ne dépasse plus de la fiche."],
-  ["26 nov.","Sur ordinateur, le survol d'une tâche ou d'une habitude remplit maintenant toute la carte, jusqu'à ses coins arrondis."],
-  ["25 nov.","Entretien : la police de Closer s'affiche de nouveau partout, le vert « fait » est plus lisible, et les Réglages rappellent d'exporter une sauvegarde de temps en temps."],
-  ["25 nov.","Nouveau : Réglages › Univers. Six ambiances de couleurs douces (Sauge, Nude, Bleu poudré, Lavande, Vieux rose, Nuit), chacune avec sa matière (marbre, ardoise, chêne, terre cuite…), en clair comme en sombre, déclinées dans toute l'appli : carte du jour, titres, filtres, étiquettes, jauges, grille des habitudes, réglages."],
-  ["25 nov.","Brouillon sur iPhone : pendant que tu écris, la page ne bouge plus, seule la note défile, et l'en-tête reste fixe en haut. Les photos et fichiers que tu enlèves d'une note (ou d'une note supprimée) sont aussi effacés de ton téléphone et de ton compte, et tout part avec le compte si tu le supprimes."],
-  ["25 nov.","Brouillon : l'en-tête de la note suit le clavier sans retard et ne laisse plus voir le texte derrière lui."],
-  ["25 nov.","Brouillon : « Aa » et « + » sont maintenant en haut de la note, à côté de l'épingle, toujours à portée et jamais cachés par le clavier. « + » propose Photothèque, Prendre une photo ou Choisir les fichiers. Pour supprimer une note : glisse-la vers la gauche dans la liste."],
-  ["25 nov.","Brouillon : la barre au-dessus du clavier a maintenant ses boutons Photo, Appareil photo et Fichier (trombone), sans étape en plus. Elle est collée au clavier."],
-  ["25 nov.","Brouillon : touche une photo pour l'agrandir, la supprimer ou l'enregistrer. Les styles actifs (gras, surligné…) s'affichent dans la barre : touche-les pour les arrêter. Sur Mac, ⌘V colle une capture d'écran et tu peux glisser des photos ou des fichiers dans la note ; les raccourcis sont affichés dans « Aa ». Sur iPhone, un fichier joint s'ouvre avec le menu de partage (Enregistrer dans Fichiers, ouvrir dans…)."],
-  ["25 nov.","Brouillon : nouvelle barre au-dessus du clavier, comme dans Notion. « Aa » pour le gras, l'italique, le souligné, le barré et le surlignage ; « + » pour ajouter une photo (photothèque ou appareil photo) ou un fichier (PDF, documents…)."],
-  ["25 nov.","Brouillon sur ordinateur : la corbeille au survol est remplacée par « Faire le tri ». Coche les notes, puis « Supprimer » (« Annuler » les remet ; Échap pour sortir). Sur iPhone, glisser une note vers la gauche colore maintenant toute sa place en rouge."],
-  ["25 nov.","Brouillon : la barre de mise en forme n'apparaît qu'avec une sélection, en haut de l'écran quand le clavier est ouvert, loin du mot sélectionné. Le bouton « Tâche » est retiré. Les coins arrondis de la liste des notes sont corrigés."],
-  ["25 nov.","Brouillon : la barre de mise en forme n'apparaît que quand tu sélectionnes des mots. En écrivant, il ne reste que le bouton « Tâche », discret, à droite. Sur iPhone, elle ne passe plus sous la barre d'iOS au-dessus du clavier."],
-  ["25 nov.","Brouillon : mise en forme du texte. Sélectionne un passage puis gras, italique, souligné, barré ou surligné (jaune, vert, bleu, rose, orange) avec la barre en bas. Sur ordinateur : ⌘ ou Ctrl + B, I, U ; + Maj + X pour barrer, + Maj + H pour surligner. Coller ne garde que le texte."],
-  ["25 nov.","Brouillon : glisse une note vers la gauche pour la supprimer (« Annuler » la remet). Sur ordinateur, une corbeille apparaît au survol. Nouveau réglage « Toutes les options d'un coup » (Réglages › Préférences) : la fiche d'une tâche montre tout, sans passer par « Plus d'options »."],
-  ["25 nov.","Correction : écrire dans le Brouillon en étant connecté ne crée plus de copies « (autre appareil) » à chaque mot. Les copies déjà créées peuvent être supprimées."],
-  ["24 nov.","Écris la date dans le titre : « Appeler la banque demain 14h », « Rendre le dossier lundi », « le 12 », « 3 déc. ». Closer la comprend et l'enlève du titre (touche « Ignorer » si ce n'était pas une date). Nouveau bouton « Ajouter et en saisir une autre » pour enchaîner plusieurs tâches. Et une note libre sur chaque tâche (détails, lien, adresse), dans « Plus d'options »."],
-  ["24 nov.","Toucher un rappel ouvre simplement Closer sur le Jour."],
-  ["24 nov.","Correction sur iPhone : dans la fiche, « Rappel à » et « Répéter » ne se chevauchent plus."],
-  ["24 nov.","Correction : si Closer restait ouvert pendant la nuit, le Jour affichait encore la veille au réveil. Il passe maintenant tout seul au nouveau jour."],
-  ["24 nov.","Habitudes sur des jours précis (ex. lundi, mercredi, vendredi) : elles n'apparaissent que ces jours-là, sans casser ta série. Grille des habitudes plus lisible, une case par semaine, et ton record sur chaque habitude. Objectifs atteints rangés dans une section repliée. Dans les Réglages, le bilan de ta semaine remplace les statistiques ; le dimanche, il s'affiche aussi sur le Jour."],
-  ["24 nov.","Heures rapides (9 h, 12 h, 18 h) sous « Rappel à ». Nouveau récap du soir, avec ce qui est prévu demain (Réglages › Notifications). Barre de la journée continue quand il y a plus de 10 choses à faire, et écran de lancement aux couleurs de Closer sur iPhone."],
-  ["24 nov.","Sur le Jour, « Sans date, à caser » est repliée par défaut : touche le titre pour l'ouvrir. Closer est maintenant testé aussi dans le moteur de Safari, et les rappels sont vérifiés automatiquement à chaque mise en ligne."],
-  ["24 nov.","Fais glisser la bande des jours vers la droite pour revoir la semaine passée. Une tâche répétée chaque jour qu'on a manquée revient d'elle-même à aujourd'hui. « Ranger à la main » se fait en faisant glisser la poignée. Petit repère sur les tâches qui font avancer un objectif. Fiche plus compacte : le type en une barre, « Rappel à » et « Répéter » côte à côte."],
-  ["24 nov.","Tâches qui se répètent (tous les jours, du lundi au vendredi, chaque semaine ou chaque mois) : cocher garde une trace et passe à la prochaine date. Rappel à l'heure pour les habitudes. Premiers pas guidés et écrans vides plus clairs."],
-  ["24 nov.","La fiche prévient quand un « Rappel à » ne pourra pas arriver parce que les notifications ne sont pas activées sur l'appareil."],
-  ["24 nov.","Retards à part sur le Jour, avec « Tout reporter à aujourd'hui ». Glisse une tâche vers la droite pour la cocher, vers la gauche pour la reporter à demain. « Annuler » après chaque coche. Le + rejoint la barre du bas, le titre de l'onglet remplace « Closer », et les options rares de la fiche sont repliées."],
-  ["24 nov.","Notifications : un rappel à l'heure choisie pour une tâche (« Rappel à » dans la fiche) et un récap du matin. À activer dans Réglages › Notifications, Closer ajouté à l'écran d'accueil."],
-  ["23 nov.","Corrigé sur iPhone : faire défiler les dates dans une fiche ne la ferme plus, et la page ne glisse plus de côté."],
-  ["23 nov.","Thème clair par défaut, avec le choix Clair, Sombre ou Auto dans Réglages › Apparence. Page Tâches rangée : sections Aujourd'hui, Demain, Cette semaine, Plus tard, repliables ; date et catégorie à droite de chaque ligne."],
-  ["23 nov.","Tâches et devoirs réunis dans un seul onglet, tri rangé dans un menu, mode sombre automatique, points dans l'agenda, carte du jour plus claire. Synchro : une note modifiée sur deux appareils garde ses deux versions."],
-  ["23 nov.","Closer marche de nouveau sans réseau. Objectifs repliables. Recherche du Brouillon : le mot est surligné dans la liste et dans la note, avec flèches pour passer d'un passage à l'autre."],
-  ["23 nov.","Objectifs : étapes et tâches reliées réunies dans une seule liste, avec un ajout directement dans la liste. Curseur de saisie de nouveau bien placé sur iPhone."],
-  ["17 nov.","Une tâche fermée par erreur reste en brouillon ; petite vibration, son et coche quand tu enregistres."],
-  ["17 nov.","Réglages repensés : rouage, statistiques, préférences au même endroit, guide « écran d'accueil »."],
-  ["17 nov.","Brouillon façon Notes : notes repliées, dossiers, épingles, recherche, ligne → tâche."],
-  ["17 nov.","Synchro plus fiable, bloc Habitudes, historique sur 4 semaines, pastille sur l'icône."],
-  ["16 nov.","Version iPhone : plein écran, gestes, glisser une fiche vers le bas pour la fermer."],
-  ["16 nov.","Comptes et synchronisation entre tous tes appareils."],
-  ["Novembre","Premières versions : Jour, Devoirs, Tâches, Objectifs et Brouillon."]
+  ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."]
 ];
 var setOpen={};
 function sIcon(k,cls){return '<span class="si'+(cls?" "+cls:"")+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg></span>';}
@@ -166,7 +121,7 @@ function acHTML(){
   }else if(AS.step==="pw"){
     h+='<section class="sgroup"><h3 class="slab">Avec un mot de passe</h3>'+emField()+pwField("current-password","Mot de passe")+
       '<div class="stack"><button type="submit" class="btn">Se connecter</button><button type="button" class="btn ghost" data-act="ac-forgot">Mot de passe oublié ?</button><button type="button" class="btn ghost" data-act="ac-tosignup">Créer un compte avec mot de passe</button><button type="button" class="btn ghost" data-act="ac-back">Retour</button></div></section>';
-  }else if(!AS.form&&!AS.msg&&!AS.email){
+  }else if(!AS.form&&!AS.msg&&!AS.email&&!oauthStuck()){
     h+=sGroup("Compte",sRow("ac-form","user","Se connecter ou créer un compte",{sub:provSub()}),"Facultatif : sans compte, tout reste sur cet appareil.");
   }else{
     h+='<section class="sgroup"><h3 class="slab">Compte</h3><p class="snote u-m0b4">Facultatif : un compte te permet de retrouver tes éléments sur tous tes appareils. Il est créé tout seul à la première connexion.</p>'+provBtns()+
@@ -247,10 +202,11 @@ function acHTML(){
   /* 7. À propos */
   rows=sRow("set-news","news","Quoi de neuf",{exp:!!setOpen.news,sub:"Les dernières nouveautés de Closer"});
   if(setOpen.news)rows+='<ul class="sdetail news">'+NEWS.slice(0,10).map(function(n){return '<li><b>'+esc(n[0])+'</b>'+esc(n[1])+'</li>';}).join("")+'</ul>';
-  if(acOn()){rows+=sRow("set-remark","send","Une remarque ?",{exp:!!setOpen.remark,sub:"Écris-la ici : elle arrive directement, sans e-mail"});
+  // 12 déc. : une seule ligne pour écrire (remarque envoyée directement, ou e-mail prérempli depuis la même ligne)
+  if(acOn()){rows+=sRow("set-remark","send","Une remarque ?",{exp:!!setOpen.remark,sub:"Ce qui te gêne, ce qui te manque : elle arrive directement"});
     if(setOpen.remark)rows+='<div class="sdetail remark"><textarea id="rm-txt" rows="4" maxlength="1000" placeholder="Ce qui te gêne, ce qui te manque, ce qui te plaît…" aria-label="Ta remarque" autocapitalize="sentences">'+esc(remarkDraft)+'</textarea>'+
-      '<button type="button" class="btn" data-act="remark-send">Envoyer</button></div>';}
-  if(CONTACT)rows+=sRow("ac-avis","mail","Donner mon avis",{sub:"Un e-mail prérempli"});
+      '<button type="button" class="btn" data-act="remark-send">Envoyer</button>'+(CONTACT?'<button type="button" class="linkbtn" data-act="ac-avis">Plutôt par e-mail</button>':"")+'</div>';}
+  else if(CONTACT)rows+=sRow("ac-avis","mail","Donner mon avis",{sub:"Un e-mail prérempli"});
   if(acOn()){rows+=sRow("ac-priv","shield","Confidentialité",{exp:showPriv});
     if(showPriv)rows+='<div class="sdetail"><b>Sans compte</b>, tout reste sur ton appareil.<br><br><b>Avec un compte</b>, sont stockés en ligne : ton adresse e-mail et tes éléments (tâches, devoirs, habitudes, objectifs, notes). Hébergement : Supabase (Europe).<br><br><b>Utilisation</b> : uniquement pour te connecter et synchroniser tes appareils. Pas de publicité, pas de revente.<br><br><b>Accès</b> : chaque compte ne peut lire que ses propres données.<br><br><b>Statistiques anonymes</b> : un identifiant tiré au hasard sur l\'appareil, sans lien avec ton compte ni ton contenu, et seulement 4 événements (ouverture du jour, premier élément, journée active, compte créé). Désactivables ci-dessus.</div>';}
   h+=sGroup("À propos",rows);
@@ -266,6 +222,17 @@ function acVals(){var e=$("ac-em"),p=$("ac-pw"),c=$("ac-code");if(e)AS.email=e.v
 /* boutons Google / Apple : affichés seulement si activés dans Supabase (PROV, js/sync.js) */
 var G_LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 var A_LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.7c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.66zM14.1 5.95c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.05-.51 2.68-1.27z"/></svg>';
+/* 12 déc. : connexion Google ou Apple dans l'appli installée. Si l'iPhone termine la connexion dans Safari au lieu
+   de Closer, on revient sans compte : on le dit et on propose le code par e-mail, qui marche partout. */
+function oauthStuck(){
+  var t=0;try{t=+localStorage.getItem("closer-oauth")||0;}catch(e){}
+  if(!t)return false;
+  try{localStorage.removeItem("closer-oauth");}catch(e){}
+  if(SU||!standalone()||Date.now()-t>30*60*1000)return false;
+  AS.form=true;AS.step="login";
+  AS.msg="La connexion n'est pas revenue dans Closer (l'iPhone l'a peut-être ouverte dans Safari). Entre ton e-mail ci-dessous : tu recevras un code à taper ici.";
+  return true;
+}
 function provBtns(){
   var h="";
   if(PROV.apple)h+='<button type="button" class="btn prov apple" data-act="ac-oauth" data-v="apple">'+A_LOGO+'Continuer avec Apple</button>';
@@ -330,6 +297,7 @@ async function acAct(act,b){
   if(act==="ac-oauth"){
     var pv=b&&b.dataset.v;if(pv!=="google"&&pv!=="apple")return;
     b.disabled=true;
+    try{if(standalone())localStorage.setItem("closer-oauth",String(Date.now()));}catch(e){}
     // la page part chez Google / Apple puis revient ici ; la session est lue au retour (detectSessionInUrl)
     try{var oa=await SB.auth.signInWithOAuth({provider:pv,options:{redirectTo:redir()}});if(oa.error){AS.msg=errMsg(oa.error);b.disabled=false;renderSheet();}}
     catch(e){AS.msg=errMsg(e);renderSheet();}

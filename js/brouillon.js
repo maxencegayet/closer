@@ -671,8 +671,13 @@ function phFlush(){
         phQset(phQ().filter(function(x){return x!==id;}));
       });
     });
-  });},Promise.resolve()).catch(function(e){logErr("photos",e);}).then(function(){phBusy=false;});
+  });},Promise.resolve()).then(function(){phTry=0;},function(e){
+    // 12 déc. : réseau coupé pendant l'envoi (« Failed to fetch ») : nouvel essai tout seul après 30 s, 1 min, 2 min… (10 min au plus)
+    if(!phTry)logErr("photos",e);
+    clearTimeout(phTimer);phTimer=setTimeout(phFlush,Math.min(600000,30000*Math.pow(2,phTry++)));
+  }).then(function(){phBusy=false;});
 }
+var phTry=0, phTimer=0;
 /* ménage (25 nov., .16) : une photo ou un fichier que plus aucune note n'utilise (photo effacée dans la note,
    note supprimée) est retiré de l'appareil et du compte. Prudences : seulement après une synchro réussie (toutes
    les notes connues), jamais pendant les 6 s du « Annuler », et côté compte seulement après 1 h (le temps qu'une

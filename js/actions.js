@@ -377,6 +377,7 @@ setInterval(function(){if(!document.hidden&&shownToday&&today()!==shownToday)ren
 document.addEventListener("input",function(ev){
   var ta=ev.target;if(!ta)return;
   if(ta.id==="nb-q"){state.nq=ta.value;renderNoteList();return;}
+  if(ta.id==="t-q"){state.tq=ta.value;renderTaches();return;}
   if(ta.id==="sh-title"&&sheet&&$("sh-nlp")){
     var sd=sheet.draft;sd.title=ta.value;$("sh-nlp").innerHTML=nlpHTML(sd);
     // les pastilles de date suivent ce qui est compris (sans redessiner la fiche, pour garder le clavier)

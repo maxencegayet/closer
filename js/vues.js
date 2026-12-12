@@ -162,18 +162,23 @@ function subjectsList(openOnly){
 function taskKey(){return state.filter==="Devoirs"?"devoirs":"taches";}
 function addKind(){return curView==="objectifs"?"goal":(curView==="taches"&&state.filter==="Devoirs")?"hw":"task";}
 function viewTasks(v){
+  var q=norm(state.tq).trim();
   return byKind("task").filter(function(x){
+    if(q&&norm([x.d.title,x.d.note,x.d.subject,x.d.cat].join(" ")).indexOf(q)<0)return false;
     if(v==="devoirs")return x.d.cat==="Devoir";
     return state.filter==="Tout"||x.d.cat===state.filter;
   });
 }
 function renderTaches(){
-  var cl=allCats(), openAll=byKind("task").filter(function(x){return !x.d.done;});
+  var cl=allCats(), allT=byKind("task"), openAll=allT.filter(function(x){return !x.d.done;});
+  // 12 déc. : recherche (titre, note, matière, catégorie), visible dès 6 tâches ; le rangement à la main attend la fin de la recherche
+  $("t-search").hidden=allT.length<6&&!state.tq;
+  if(state.tq)state.arr.taches=state.arr.devoirs=false;
   if(state.filter!=="Tout"&&state.filter!=="Devoirs"&&cl.indexOf(state.filter)<0)state.filter="Tout";
   // seules les catégories qui ont quelque chose à faire ont un bouton (plus celle choisie)
   var has=function(c){return c===state.filter||openAll.some(function(x){return c==="Devoirs"?x.d.cat==="Devoir":x.d.cat===c;});};
   $("chips").innerHTML=chipsHtml("filter",["Tout"].concat(["Devoirs"].concat(cl).filter(has)));
-  var v=taskKey(), info=renderTaskView(v,"l-tasks",v==="devoirs"?"Aucun devoir en cours. Touche + pour noter le prochain.":state.filter==="Tout"?"Aucune tâche en cours. Touche + pour noter la prochaine.":"Rien à faire dans « "+state.filter+" ».");
+  var v=taskKey(), info=renderTaskView(v,"l-tasks",state.tq.trim()?"Rien ne correspond à « "+state.tq.trim()+" ».":v==="devoirs"?"Aucun devoir en cours. Touche + pour noter le prochain.":state.filter==="Tout"?"Aucune tâche en cours. Touche + pour noter la prochaine.":"Rien à faire dans « "+state.filter+" ».");
   // résumé d'une ligne sous le titre
   var late=info.late;
   $("tsum").innerHTML=info.open?(info.open+" à faire"+(late?' · <span class="late">'+late+" en retard</span>":"")):"";
@@ -184,7 +189,7 @@ function renderTaches(){
   var m='<div class="tm-h">Trier</div>'+item("group","date","Par date",mode==="date");
   if(canGroup)m+=item("group","group",v==="devoirs"?"Par matière":"Par catégorie",mode==="group");
   m+='<hr>';
-  if(info.open>1)m+=item("arr","","Ranger à la main",null);
+  if(info.open>1&&!state.tq)m+=item("arr","","Ranger à la main",null);
   m+=item("cats","","Gérer les catégories",null);
   $("tmenu").innerHTML=m;$("tmenu").hidden=!state.tmenu;$("tsort").setAttribute("aria-expanded",String(!!state.tmenu));
   if(state.tmenu)$("tsort").setAttribute("aria-controls","tmenu");else $("tsort").removeAttribute("aria-controls");
@@ -233,6 +238,7 @@ function renderTaskView(v,target,emptyTxt){
   });
   if(!open.length){
     if(state.mode==="loading")html+='<div class="list"><div class="empty">Chargement…</div></div>';
+    else if(state.tq.trim()&&!all.length)html+='<div class="list"><div class="empty">'+esc(emptyTxt)+'</div></div>';
     else if(isHw&&!all.length)html+=emptyState("Aucun devoir en cours","Note chaque devoir avec sa matière et sa date de rendu : il apparaîtra le bon jour, et tu peux te faire rappeler à l'heure de ton choix.","Ajouter un devoir");
     else if(!isHw&&state.filter==="Tout"&&!all.length)html+=emptyState("Aucune tâche pour l'instant","Note tout ce que tu as à faire. Avec une date, elle s'affiche le bon jour ; avec une heure, Closer te le rappelle.","Ajouter une tâche");
     else html+='<div class="list"><div class="empty">'+esc(emptyTxt)+'</div></div>';
