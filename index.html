@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="closer-version" content="2026-12-12.2">
+<meta name="closer-version" content="2026-12-12.3">
 <!-- sécurité : la page ne charge et ne contacte que Closer lui-même et son Supabase (aucun script en ligne, aucun site tiers).
      Toute nouvelle adresse externe doit être ajoutée ici volontairement ; tests/qualite.py vérifie qu'aucune règle n'est enfreinte. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jnhykrfvoqyjbajmcwny.supabase.co wss://jnhykrfvoqyjbajmcwny.supabase.co; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
@@ -70,7 +70,7 @@
   <main id="v-taches" class="view" hidden>
     <div class="thead"><h1>Tâches</h1><span class="tsum" id="tsum"></span></div>
     <label class="search tsearch" id="t-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="t-q" placeholder="Rechercher une tâche" aria-label="Rechercher dans les tâches et les devoirs" enterkeyhint="search" autocomplete="off"></label>
-    <div class="fbar">
+    <div class="fbar" id="fbar">
       <div class="chips scroll" id="chips" role="group" aria-label="Filtrer"></div>
       <button type="button" class="sortbtn" id="tsort" data-act="tmenu" aria-haspopup="menu" aria-expanded="false" aria-label="Trier et ranger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
       <div class="tmenu" id="tmenu" role="menu" aria-label="Trier et ranger" hidden></div>

@@ -69,8 +69,8 @@ function tourHTML(dr){
     '<figure class="gfig tour">'+guideImg(s.img,"gimg")+'</figure>'+
     '<div class="tour-t" role="group" aria-label="'+(i+1)+' sur '+TOUR.length+'"><h3>'+esc(s.t)+'</h3><p>'+esc(s.p)+'</p></div>'+
     '<div class="tour-dots" aria-hidden="true">'+TOUR.map(function(x,k){return '<i'+(k===i?' class="on"':"")+'></i>';}).join("")+'</div>'+
-    '<div class="stack">'+(s.edt&&typeof coursOn==="function"&&coursOn()&&!coursUrl()?'<button type="button" class="btn ghost" data-act="gd-edt">Ajouter mon emploi du temps</button>':"")+
-      '<button type="button" class="btn" data-act="'+(last?"gd-end":"gd-next")+'">'+(last?"Commencer":"Suivant")+'</button></div>';
+    (last?tourAddHTML():'<div class="stack">'+(s.edt&&typeof coursOn==="function"&&coursOn()&&!coursUrl()?'<button type="button" class="btn ghost" data-act="gd-edt">Ajouter mon emploi du temps</button>':"")+
+      '<button type="button" class="btn" data-act="gd-next">Suivant</button></div>');
 }
 function tourDone(){try{localStorage.setItem(TOUR_KEY,"1");}catch(e){}}
 function tourSeen(){try{return localStorage.getItem(TOUR_KEY)==="1";}catch(e){return true;}}
@@ -93,6 +93,7 @@ function guideAct(act,b){
   if(act==="gd-next"&&sheet){sheet.draft.i=(sheet.draft.i||0)+1;renderSheet();$("sheet").focus();return;}
   if(act==="gd-end"){closeSheet();tipSoon(900);return;}
   if(act==="gd-tour"){sheet={mode:"edit",kind:"tour",draft:{i:0}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
+  if(act==="gd-add"){sheet={mode:"new",kind:b.dataset.k,draft:blankDraft()};renderSheet();stat1("sheet_open");setTimeout(function(){$("sh-title").focus();},80);return;}
   if(act==="gd-edt"){sheet={mode:"edit",kind:"cours",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}
   if(act==="gd-tips"){var on=!tipsOn();try{if(on){localStorage.setItem(TIPS_ON,"1");localStorage.removeItem(TIPS_KEY);}else localStorage.removeItem(TIPS_ON);}catch(e){}
     renderSheet();if(on)showToast("Bulles d'aide activées : ferme le guide, elles apparaissent sur chaque écran.",true);else tipHide(false);return;}

@@ -131,6 +131,14 @@ var CHEERS=["Bien joué.","Le reste de la journée est à toi.","Rien ne traîne
 function cheer(t){var n=0;for(var i=0;i<t.length;i++)n+=t.charCodeAt(i)*(i+1);return CHEERS[n%CHEERS.length];}
 
 /* ---------- premiers pas : 3 étapes, puis la carte disparaît ---------- */
+// 12 déc. : la fin de la présentation (js/guide.js) propose un premier élément plutôt qu'un écran vide
+function tourAddHTML(){
+  var o=[["add","task","plus","Une tâche"],["add","daily","sync","Une habitude"]];
+  if(typeof coursOn==="function"&&coursOn()&&!coursUrl())o.push(["edt","","cal","Mon emploi du temps"]);
+  return '<div class="tour-add" role="group" aria-labelledby="tour-q"><p id="tour-q">Par quoi commencer ?</p><div class="tour-ab">'+
+    o.map(function(x){return '<button type="button" class="tour-a" data-act="gd-'+x[0]+'" data-k="'+x[1]+'">'+sIcon(x[2])+x[3]+'</button>';}).join("")+
+    '</div><button type="button" class="btn ghost" data-act="gd-end">Plus tard</button></div>';
+}
 var ONB_KEY="closer-onboard-off";
 function onboardSteps(){
   var st=[{done:byKind("task").length>0,txt:"Ajoute ta première tâche",act:"add",btn:"Ajouter"},
@@ -177,6 +185,9 @@ function renderTaches(){
   if(state.filter!=="Tout"&&state.filter!=="Devoirs"&&cl.indexOf(state.filter)<0)state.filter="Tout";
   // seules les catégories qui ont quelque chose à faire ont un bouton (plus celle choisie)
   var has=function(c){return c===state.filter||openAll.some(function(x){return c==="Devoirs"?x.d.cat==="Devoir":x.d.cat===c;});};
+  // 12 déc. : sans aucune tâche, ni la puce « Tout » seule ni le tri (rien à filtrer ni à trier)
+  $("fbar").hidden=!allT.length&&state.filter==="Tout";
+  if($("fbar").hidden)state.tmenu=false;
   $("chips").innerHTML=chipsHtml("filter",["Tout"].concat(["Devoirs"].concat(cl).filter(has)));
   var v=taskKey(), info=renderTaskView(v,"l-tasks",state.tq.trim()?"Rien ne correspond à « "+state.tq.trim()+" ».":v==="devoirs"?"Aucun devoir en cours. Touche + pour noter le prochain.":state.filter==="Tout"?"Aucune tâche en cours. Touche + pour noter la prochaine.":"Rien à faire dans « "+state.filter+" ».");
   // résumé d'une ligne sous le titre
@@ -263,7 +274,7 @@ function renderObjectifs(){
   // onglet « Progrès » : le bilan de la semaine en tête (s'il y a déjà de quoi en faire un), puis objectifs et habitudes
   var R=state.mode==="loading"?null:weekRecap(weekStart(t)), rc=$("l-recap");
   if(rc)rc.innerHTML=R&&(R.done||R.before||R.ht)?recapHTML(R,"page"):"";
-  if(!goals.length){$("l-goals").innerHTML=state.mode==="loading"?'<div class="list"><div class="empty">Chargement…</div></div>':emptyState("Aucun objectif pour l'instant","Un objectif, c'est un cap à quelques mois : un stage, un examen, un niveau en anglais. Découpe-le en étapes et relie-lui tes tâches pour voir où tu en es.","Créer un objectif");return;}
+  if(!goals.length){$("l-goals").innerHTML=state.mode==="loading"?'<div class="list"><div class="empty">Chargement…</div></div>':emptyState("Aucun objectif pour l'instant","Un objectif, c'est un cap à quelques mois : un stage, un examen, un niveau en anglais. Découpe-le en étapes et relie-lui tes tâches pour voir où tu en es.","Créer un objectif",["Créer une habitude","daily"]);return;}
   var dailies=byKind("daily"), tasks=byKind("task");
   // objectifs en cours en haut ; les atteints rangés dans une section repliée (repliée par défaut)
   var cur=goals.filter(function(g){return !g.d.reached;}), won=goals.filter(function(g){return g.d.reached;});
