@@ -40,6 +40,12 @@ jobs:
           CHROME: ''
           ENGINE: ${{ matrix.engine }}
         run: python tests/ouverture.py
+      - name: Réglages (fiche qui glisse sans à-coup)
+        env:
+          TZ: Europe/Paris
+          CHROME: ''
+          ENGINE: ${{ matrix.engine }}
+        run: python tests/fluidite.py
   push:
     runs-on: ubuntu-latest
     timeout-minutes: 10

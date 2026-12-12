@@ -39,7 +39,7 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 | Synchronisation | Élément par élément : seuls les éléments modifiés sont envoyés ; les suppressions se propagent ; l'heure de modification est posée par le serveur pour ne pas dépendre de l'horloge des appareils. En cas de conflit sur une note, les deux versions sont gardées ; une modification l'emporte sur une suppression |
 | Erreurs | Gardées sur l'appareil (20 dernières) et jointes au message « Donner mon avis » ; remontées anonymement (message nettoyé, désactivable) pour repérer un bug avant qu'il soit signalé ; alerte si la mémoire de l'appareil est pleine |
 | Hors ligne | Manifeste + service worker (réseau d'abord, cache en secours) |
-| Qualité | Tests automatiques à chaque envoi sur GitHub : l'appli dans Chromium et dans WebKit, le moteur de Safari (Playwright), la fusion de la synchro cas par cas, et la fonction de notifications avec un faux Supabase (Deno) ; puis contrôles de qualité : relecture du JavaScript (ESLint), accessibilité (axe-core, WCAG 2.1 AA), budgets de poids, vitesse et stabilité à l'ouverture, liens des feuilles de style |
+| Qualité | Tests automatiques à chaque envoi sur GitHub : l'appli dans Chromium et dans WebKit, le moteur de Safari (Playwright), la fusion de la synchro cas par cas, et la fonction de notifications avec un faux Supabase (Deno) ; puis contrôles de qualité : relecture du JavaScript (ESLint), accessibilité (axe-core, WCAG 2.1 AA), budgets de poids, vitesse et stabilité à l'ouverture, fiche des Réglages qui glisse sans être redessinée (`tests/fluidite.py`), liens des feuilles de style |
 | Accessibilité | Pensée d'abord pour le téléphone, utilisable au clavier, respecte « réduire les animations » |
 
 ## Structure

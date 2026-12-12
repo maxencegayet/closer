@@ -175,7 +175,7 @@ with sync_playwright() as p:
 
     def open_account(pg):
         pg.click('#ac-btn')
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(450)   # ce qui arrive pendant que la fiche glisse s'affiche à son arrivée (360 ms)
 
     def login(pg, email, pw):
         open_account(pg)

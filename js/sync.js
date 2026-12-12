@@ -91,7 +91,7 @@ function provLoad(){
     var p={google:!!j.external.google,apple:!!j.external.apple};
     if(p.google===!!PROV.google&&p.apple===!!PROV.apple)return;
     PROV=p;try{localStorage.setItem("closer-prov",JSON.stringify(p));}catch(e){}
-    if(sheet&&sheet.kind==="account"&&!SU)renderSheet();
+    if(sheet&&sheet.kind==="account"&&!SU)renderSheetSoon();
   }).catch(function(){});
 }
 // erreur renvoyée dans l'adresse au retour de Google / Apple ou d'un lien d'e-mail
@@ -111,6 +111,9 @@ function acStart(){
   if(!acOn()||sbTried||SB)return;
   $("ac-btn").hidden=false;stat1Day("open");
   if(sbNeeded())sbLoad();
+  // 12 déc. : sans compte, la bibliothèque (déjà dans la copie locale) est préparée au calme, 4 s après l'ouverture,
+  // pour ne pas être lue en plein glissement de la fiche quand on ouvre les Réglages
+  else setTimeout(function(){if(!SB&&!sbLoading)sbMod().catch(function(){});},4000);
 }
 function sbLoad(){
   if(!acOn()||sbTried||SB||sbLoading)return;

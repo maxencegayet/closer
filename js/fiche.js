@@ -21,12 +21,22 @@ function unlockPage(){
   var b=document.body.style;b.position=b.top=b.left=b.right=b.width="";
   window.scrollTo(0,y);
 }
+/* 12 déc. (« ça rame quand j'ouvre les Réglages ») : pendant que la fiche glisse (SHEET_MS), on ne touche plus à son
+   contenu ni au reste de la page. Ce qui arrive entre-temps (fin de synchro…) est redessiné une fois la fiche arrivée,
+   et la page derrière n'est rendue inerte qu'à ce moment-là : sur iPhone, chaque changement en pleine animation
+   faisait repeindre toute la fiche ou recalculer toute la page, d'où les saccades. */
+var SHEET_MS=360, sheetAt=0, sheetLater=0;
+function sheetSettling(){return !!sheet&&performance.now()-sheetAt<SHEET_MS;}
+function renderSheetSoon(){
+  if(!sheetSettling()){renderSheet();return;}
+  clearTimeout(sheetLater);sheetLater=setTimeout(function(){if(sheet)renderSheet();},SHEET_MS-(performance.now()-sheetAt)+20);
+}
 function openSheet(s,from){
-  sheetOpener=from||null;sheet=s;renderSheet();
+  sheetOpener=from||null;sheet=s;renderSheet();sheetAt=performance.now();
   // 2 déc. (audit n° 5) : la fiche d'ajout a été ouverte au moins une fois sur cet appareil (anonyme, une seule fois)
   if(s&&s.mode==="new"&&typeof stat1==="function")stat1("sheet_open");
   lockPage();document.body.classList.add("sheet-open");
-  $("app").inert=true;$("nav").inert=true;$("fab").inert=true;
+  setTimeout(function(){if(sheet===s){$("app").inert=true;$("nav").inert=true;$("fab").inert=true;}},SHEET_MS);
   $("sheet").scrollTop=0;
   if(s.mode==="new")setTimeout(function(){var el=$("sh-title");if(el)el.focus();},80);else $("sheet").focus();
 }
@@ -126,12 +136,13 @@ function trashHTML(dr){
 function renderSheet(){
   renderSheetBody();
   var el=$("sheet");if(!el)return;
+  if(!sheet||sheet.kind!=="account")el._h="";
   if($("sh-h"))el.setAttribute("aria-labelledby","sh-h");else el.removeAttribute("aria-labelledby");
 }
 function renderSheetBody(){
   if(!sheet)return;
   var k=sheet.kind, dr=sheet.draft, isNew=sheet.mode==="new", h="";
-  if(k==="account"){$("sheet").innerHTML=acHTML();return;}
+  if(k==="account"){var sh=$("sheet"),ah=acHTML();if(sh._h!==ah){sh.innerHTML=ah;sh._h=ah;}return;}   // identique : on garde le DOM (et ce qu'on tape)
   if(k==="palette"){$("sheet").innerHTML=palHTML();return;}
   if(k==="cours"){$("sheet").innerHTML=coursHTML();return;}
   if(k==="guide"){$("sheet").innerHTML=guideHTML(dr);return;}

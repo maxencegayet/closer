@@ -31,6 +31,7 @@ var IC={
 };
 var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var NEWS=[  // seules les 10 premières s'affichent : les plus anciennes sont retirées
+  ["12 déc.","Les Réglages s'ouvrent sans à-coup : la fiche glisse d'un trait, et ce qui change pendant ce temps (fin de synchronisation…) s'affiche une fois arrivée."],
   ["12 déc.","Tâches : une recherche en haut de l'onglet (titre, note, matière ou catégorie), dès 6 tâches. Une photo du Brouillon dont l'envoi a échoué repart toute seule. Réglages : « Une remarque ? » regroupe tout, avec « Plutôt par e-mail » si tu préfères."],
   ["11 déc.","Brouillon : la photo s'ajoute là où est le curseur, deux photos peuvent tenir côte à côte, et l'écran photo est épuré : Taille, Recadrer (et pivoter), Légende. Appui long sur une photo pour la déplacer."],
   ["8 déc.","Nouveau : Closer dans Claude. Réglages › « Utiliser Closer dans Claude » explique comment ajouter Closer comme connecteur : Claude peut alors noter un devoir, cocher une tâche ou te dire ta journée."],
@@ -39,8 +40,7 @@ var NEWS=[  // seules les 10 premières s'affichent : les plus anciennes sont re
   ["7 déc.","Connexion plus simple : « Continuer avec Google », ou ton e-mail et un code à 6 chiffres à taper dans Closer, sans mot de passe. Le compte est créé tout seul la première fois. Ton mot de passe actuel marche toujours (« Avec un mot de passe »)."],
   ["6 déc.","Ton emploi du temps a sa propre vue : en haut du Jour, touche « Emploi du temps » pour ne voir que tes cours, avec le cours en cours, les pauses et ta semaine. Pas encore de lien ? La vue t'explique comment l'ajouter. Closer n'envoie plus tes tâches vers un calendrier : il lit seulement ton emploi du temps."],
   ["6 déc.","Nouveau : ton emploi du temps dans Closer. Réglages › Emploi du temps, colle le lien iCal de ton école (ou de Google Agenda, Calendrier Apple) : tes cours s'affichent sur le Jour, avec l'heure et la salle, au-dessus de tes tâches."],
-  ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."],
-  ["2 déc.","Corrections : une photo ajoutée sur Mac ne se perd plus quand le navigateur ferme son stockage ; « Supprimer » une photo propose « Annuler » ; sur ordinateur, un clic dans un lien de note permet de modifier son texte (⌘-clic l'ouvre) ; plus d'erreur de son sur iPhone."]
+  ["3 déc.","Jour plus lisible : la carte noire est plus basse et « Premiers pas » passe sous ta liste, ta première tâche se voit tout de suite. Les tâches importantes ont un drapeau (plus de « ! » qui faisait penser à une erreur). Les jours abrégés s'écrivent « dim. » sans espace en trop."]
 ];
 var setOpen={};
 function sIcon(k,cls){return '<span class="si'+(cls?" "+cls:"")+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg></span>';}
@@ -215,7 +215,7 @@ function acHTML(){
 }
 function acRefresh(){
   var dot=$("ac-dot");if(dot)dot.className="acdot"+(SU&&cst===1?" ok":SU&&cst===2?" err":"");
-  if(sheet&&sheet.kind==="account"){var a=document.activeElement;if(!(a&&(a.id==="ac-em"||a.id==="ac-pw"||a.id==="ac-code")))renderSheet();}
+  if(sheet&&sheet.kind==="account"){var a=document.activeElement;if(!(a&&(a.id==="ac-em"||a.id==="ac-pw"||a.id==="ac-code")))renderSheetSoon();}
 }
 function acOpen(b){sbLoad();if(sheet&&sheet.kind==="account"){renderSheet();return;}acq=false;if(sheet){sheet={mode:"edit",kind:"account",draft:{}};renderSheet();$("sheet").scrollTop=0;$("sheet").focus();return;}openSheet({mode:"edit",kind:"account",draft:{}},b||$("ac-btn"));}
 function acVals(){var e=$("ac-em"),p=$("ac-pw"),c=$("ac-code");if(e)AS.email=e.value.trim();return {em:AS.email,pw:p?p.value:"",code:c?c.value.replace(/\D/g,""):""};}
