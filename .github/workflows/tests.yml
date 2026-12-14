@@ -6,6 +6,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+# lecture seule : les tests n'écrivent rien dans le dépôt
+permissions:
+  contents: read
 jobs:
   smoke:
     runs-on: ubuntu-latest
