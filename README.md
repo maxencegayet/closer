@@ -13,13 +13,14 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 ## Fonctionnalités
 
 - **Jour** : ce qui reste aujourd'hui (tâches et habitudes), une barre d'avancement et une bande des 7 prochains jours.
-- **Tâches** : un seul onglet pour les tâches et les devoirs (filtre « Devoirs »), sections par période (aujourd'hui, demain, cette semaine, plus tard) repliables, date et catégorie alignées à droite comme sur un relevé, tri par catégorie ou matière, rangement manuel.
+- **Tâches** : un seul onglet pour les tâches et les devoirs (filtre « Devoirs »), sections par période (aujourd'hui, demain, cette semaine, plus tard) repliables, date et catégorie alignées à droite comme sur un relevé, tri par catégorie ou matière, rangement manuel, recherche (titre, note, matière ou catégorie) dès 6 tâches.
 - **Habitudes** : chaque jour, certains jours de la semaine (ex. lundi, mercredi, vendredi) ou un nombre de fois par semaine (ex. 3 séances), avec série en cours, record et bilan des 4 dernières semaines.
 - **Objectifs** : repliables, avec échéance, compte à rebours et une seule liste pour les étapes et les tâches reliées ; les objectifs atteints sont rangés à part.
 - **Bilan de la semaine** : tâches faites (comparées à la semaine précédente), habitudes tenues, retards ; dans les Réglages, et sur le Jour le dimanche.
-- **Brouillon** : notes façon Notes d'iPhone (dossiers, épingles), texte enrichi (gras, italique, surligneurs), photos et fichiers joints, recherche avec le mot surligné dans la liste et dans la note.
+- **Brouillon** : notes façon Notes d'iPhone (dossiers, épingles), texte enrichi (gras, italique, surligneurs), liens, photos et fichiers joints (photo insérée au curseur, deux par ligne, légende, recadrer et pivoter, déplacer par appui long, zoom à deux doigts), recherche avec le mot surligné dans la liste et dans la note.
 - **Compte facultatif** : connexion sans mot de passe (code à 6 chiffres reçu par e-mail, « Continuer avec Google » ou « avec Apple » dès que le fournisseur est activé dans Supabase), ou par e-mail et mot de passe ; synchronisation automatique entre téléphone et ordinateur, suppression du compte en un geste.
-- **Sauvegarde** : export et import des données dans un fichier.
+- **Sauvegarde** : export et import des données dans un fichier ; avec un compte, copie de secours hebdomadaire côté serveur.
+- **Une remarque ?** : un avis envoyé depuis les Réglages en une ligne (ou par e-mail prérempli).
 - **Mises à jour** : un bandeau « Nouvelle version » apparaît dès qu'une version est mise en ligne.
 - **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.
 - **Notifications** : rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et récap du soir (ce qui est prévu demain), envoyés par une fonction Supabase (Web Push, sans service tiers).
@@ -53,20 +54,38 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 | `js/base.js` | Constantes, état, outils, journal des erreurs, stockage local, lignes de liste |
 | `js/vues.js` | Écrans Jour, Tâches, Objectifs, habitudes |
 | `js/brouillon.js` | Brouillon : liste, recherche surlignée, éditeur |
+| `js/liens.js`, `js/photo-edit.js`, `js/photo-zoom.js` | Brouillon : liens dans les notes ; photos (légende, recadrer et pivoter, déplacer, deux par ligne) ; plein écran avec zoom à deux doigts |
 | `js/fiche.js` | Fiche d'ajout et de modification |
 | `js/actions.js` | Rendu, navigation, actions au toucher |
 | `js/sync.js` | Mises à jour, compte et synchronisation Supabase |
-| `js/reglages.js` | Réglages et statistiques |
+| `js/cours.js`, `js/cours-suivi.js` | Emploi du temps importé (iCal) ; cours modifiés, fiche d'un cours, rappel avant chaque cours |
+| `js/reglages.js` | Réglages (connexion, « Une remarque ? », quoi de neuf) et statistiques |
+| `js/claude.js` | Réglages › Claude : ajouter le connecteur, accès donnés, « Retirer l'accès » |
 | `js/guide.js`, `guide/` | Guide d'utilisation, présentation du premier lancement, bulles d'aide ; captures fabriquées par `guide/fabriquer.py` |
 | `js/demarrage.js` | Geste de fermeture des fiches et lancement (chargé en dernier) |
+| `js/tete.js` | Lu avant tout le reste : thème et univers posés sans clignotement, numéro de version |
+| `claude.html`, `js/claude-page.js` | Page publique du connecteur Claude |
+| `autoriser.html`, `js/autoriser.js` | Page d'autorisation OAuth du connecteur Claude (chargée seule) |
+| `apercu.png`, `apercu/fabriquer.py` | Image d'aperçu affichée quand on partage le lien |
 | `sw.js` | Mode hors ligne (dont les matières, liste tenue à jour par `outils/univers.py`), mises à jour, notifications |
 | `splash/` | Écrans de lancement iPhone, un par taille d'écran, fabriqués par `splash/fabriquer.py` |
 | `supabase/closer.sql` | Tables, règles d'accès, suppression de compte et statistiques (à exécuter une fois dans Supabase) |
 | `supabase/erreurs.sql` | Table des erreurs remontées (anonymes, gardées 90 jours) et requête pour les lire |
+| `supabase/notifications.sql`, `notifications-cron.sql` | Abonnements aux notifications ; appel de `closer-push` chaque minute (pg_cron) |
+| `supabase/photos.sql` | Stockage privé des photos et fichiers du Brouillon (un dossier par compte) |
+| `supabase/emploi-du-temps.sql` | Cours des 15 prochains jours gardés côté serveur, pour les rappels et les changements |
+| `supabase/securite.sql`, `fonctions-internes.sql` | Limites de taille et de débit, plafond d'éléments, fonctions internes non appelables |
+| `supabase/connecteur-claude.sql` | Règles et limites du connecteur Claude |
+| `supabase/archive.sql`, `restauration.sql` | Copie de secours hebdomadaire (4 dernières gardées) et remise d'éléments depuis cette copie |
+| `supabase/remarques.sql`, `activation.sql`, `point-du-dimanche.sql` | Remarques envoyées depuis l'appli, mesure anonyme de l'activation, requête du point hebdomadaire |
+| `supabase/functions/closer-push/` | Rappels, récaps du matin et du soir, rappels de cours (Web Push) |
+| `supabase/functions/closer-mcp/` | Serveur MCP du connecteur Claude |
 | `supabase/functions/closer-cours/` | Lit un emploi du temps iCal (.ics) pour l'appli et pour les rappels de cours |
 | `supabase/emails/` | Les 4 e-mails de connexion (à coller dans Supabase › Authentication › Emails) |
 | `tests/smoke.py` | Tests de fumée, avec un faux Supabase (aucun réseau nécessaire) ; `ENGINE=webkit` pour le moteur de Safari |
 | `tests/qualite.py` | Contrôles de qualité, lancés à la fin de `smoke.py` (ESLint, axe-core, poids, vitesse, univers à jour) ; règles ESLint dans `tests/eslint.config.mjs` |
+| `tests/ouverture.py` | Ouverture depuis la copie locale : contenu complet dès le premier affichage, en moins de 600 ms |
+| `tests/fluidite.py` | La fiche des Réglages glisse sans être redessinée, même si une synchro se termine pendant l'animation |
 | `tests/push/` | Tests des fonctions `closer-push` (notifications) et `closer-cours` (emploi du temps) (faux Supabase, faux service de notifications, horloge réglable) |
 | `.github/workflows/tests.yml` | Lance les tests à chaque envoi sur GitHub (onglet Actions) |
 
@@ -78,6 +97,8 @@ Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce qu
 python3 -m http.server 8766 &
 python3 tests/smoke.py
 ENGINE=webkit python3 tests/smoke.py          # moteur de Safari (python -m playwright install webkit)
+python3 tests/ouverture.py
+python3 tests/fluidite.py
 deno test --no-check --import-map=tests/push/import_map.json --allow-env tests/push/
 ```
 
