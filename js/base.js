@@ -330,7 +330,8 @@ function setBadge(n){
    heures « 14h », « 14 h 30 », « 14:30 », « à 9h ». Une heure seule : aujourd'hui si elle n'est pas passée, sinon demain.
    Une heure sans « à » devant n'est prise qu'entre 6 h et 23 h et pas suivie de « de » (« 2h de sport » reste une durée). */
 var NLP_MONTHS=[["janvier","janv","jan"],["février","fevrier","févr","fevr","fév","fev"],["mars"],["avril","avr"],["mai"],["juin"],["juillet","juil"],["août","aout"],["septembre","sept","sep"],["octobre","oct"],["novembre","nov"],["décembre","decembre","déc","dec"]];
-function parseWhen(text,nowDate){
+// baseDay : le jour déjà choisi dans la fiche (14 déc. : une heure seule, « sport 18h », reste sur ce jour)
+function parseWhen(text,nowDate,baseDay){
   var s=String(text||""), t=today(), now=nowDate||new Date(), due="", time="", cuts=[];
   var W="(?:^|\\s)", E="(?=$|[\\s,.;!?])";   // limites de mot (\b ne connaît pas les accents)
   function take(re,fn){
@@ -384,6 +385,7 @@ function parseWhen(text,nowDate){
   if(hm&&hm[2]<60){
     time=(hm[1]<10?"0":"")+hm[1]+":"+(hm[2]<10?"0":"")+hm[2];
     cuts.push([hm[0].index,hm[0].index+hm[0][0].length]);
+    if(!due&&isDate(baseDay)&&baseDay!==t)due=baseDay;
     if(!due){var past=now.getHours()*60+now.getMinutes()>=hm[1]*60+hm[2];due=past?shift(t,1):t;}
   }
   if(!due)return null;
