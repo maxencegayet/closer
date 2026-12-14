@@ -106,7 +106,7 @@ function allOpts(){try{return localStorage.getItem("closer-allopts")==="1";}catc
 // aperçu de la date comprise dans le titre, avec « Ignorer »
 function nlpHTML(dr){
   if(dr.nlpOff)return "";
-  var p=parseWhen(dr.title);if(!p||!p.rest)return "";
+  var p=parseWhen(dr.title,null,dr.due);if(!p||!p.rest)return "";
   return '<span>Prévu <b>'+esc(whenLabel(p))+'</b></span><button type="button" class="linkbtn tiny" data-act="nlp-off">Ignorer</button>';
 }
 // liens trouvés dans la note : un toucher les ouvre
@@ -265,7 +265,7 @@ function saveSheet(){
   if(!title){$("sh-title").focus();return;}
   // date et heure tapées dans le titre (nouvelle tâche ou nouveau devoir)
   if(s.mode==="new"&&(k==="task"||k==="hw")&&!dr.nlpOff){
-    var pw=parseWhen(title);
+    var pw=parseWhen(title,null,dr.due);
     if(pw&&pw.rest){dr.due=pw.due;if(pw.time)dr.time=pw.time;title=cap(pw.rest);}
   }
   var note=String(dr.note||"").trim().slice(0,2000);

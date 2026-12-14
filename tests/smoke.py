@@ -1446,6 +1446,7 @@ with sync_playwright() as p:
     check('parseur : « Faire 2h de sport » n\'est pas une date', pg.evaluate("parseWhen('Faire 2h de sport')") is None)
     check('parseur : « Lire 20 pages » n\'est pas une date', pg.evaluate("parseWhen('Lire 20 pages')") is None)
     check('parseur : « Rdv le 3 décembre 2027 »', pg.evaluate("(r=>[r.due,r.rest])(parseWhen('Rdv le 3 décembre 2027'))") == ['2027-12-03', 'Rdv'])
+    check('parseur : une heure seule garde le jour choisi', pg.evaluate("(r=>r.due===shift(today(),3)&&r.time==='18:00'&&r.rest==='Sport')(parseWhen('Sport 18h',null,shift(today(),3)))"))
     check('parseur : « Courses après-demain »', pg.evaluate("(r=>r.due===shift(today(),2)&&r.rest==='Courses')(parseWhen('Courses après-demain'))"))
     pg.click('#fab'); pg.wait_for_timeout(300)
     pg.fill('#sh-title', 'Appeler Marie demain 14h'); pg.wait_for_timeout(100)

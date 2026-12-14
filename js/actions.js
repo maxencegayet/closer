@@ -192,6 +192,8 @@ document.addEventListener("click",function(ev){
   if(act==="add"){
     if(curView==="brouillon"){if(!state.noteOpen)newNote();return;}
     var kept=takeDraft();
+    // 14 déc. : sur le Jour, un brouillon repris prend le jour touché dans la bande (sauf aujourd'hui, qui n'est pas un choix)
+    if(kept&&curView==="jour"&&state.day&&state.day!==t&&(kept.kind==="task"||kept.kind==="hw")){kept.draft.due=state.day;kept.draft.other=false;}
     if(kept){openSheet({mode:"new",kind:kept.kind,draft:kept.draft,restored:true},b);return;}
     dr=blankDraft();
     var kind=b&&b.dataset.k||addKind();
@@ -381,7 +383,7 @@ document.addEventListener("input",function(ev){
   if(ta.id==="sh-title"&&sheet&&$("sh-nlp")){
     var sd=sheet.draft;sd.title=ta.value;$("sh-nlp").innerHTML=nlpHTML(sd);
     // les pastilles de date suivent ce qui est compris (sans redessiner la fiche, pour garder le clavier)
-    var pw=!sd.nlpOff&&parseWhen(sd.title), want=pw&&pw.rest?pw.due:null;
+    var pw=!sd.nlpOff&&parseWhen(sd.title,null,sd.due), want=pw&&pw.rest?pw.due:null;
     $("sheet").querySelectorAll('[data-act="sdate"]').forEach(function(c){
       var v=c.dataset.v,on=want!==null?v===want:(v==="other"?!!sd.other:!sd.other&&v===sd.due);c.setAttribute("aria-pressed",String(on));
     });
