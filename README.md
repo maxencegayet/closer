@@ -1,108 +1,137 @@
+<div align="center">
+
+<img src="icon-192.png" width="88" alt="Icône de Closer">
+
 # Closer
 
-Une application web personnelle pour organiser ses journées : agenda sur 7 jours, tâches, devoirs, habitudes et objectifs long terme, dans une seule page.
+**Agenda, tâches, devoirs, habitudes et objectifs, réunis dans une seule application web.**
+Pensée pour le téléphone, installable, utilisable hors connexion, avec ou sans compte.
 
-Elle fonctionne **sans compte** (données dans le navigateur de l'appareil) ou **avec un compte facultatif** pour retrouver ses éléments sur tous ses appareils.
+[![Tests](https://github.com/maxencegayet/closer/actions/workflows/tests.yml/badge.svg)](https://github.com/maxencegayet/closer/actions/workflows/tests.yml)
+![PWA installable](https://img.shields.io/badge/PWA-installable-111111)
+![Sans framework](https://img.shields.io/badge/JavaScript-sans%20framework-111111)
+![Supabase](https://img.shields.io/badge/Supabase-Auth%20%C2%B7%20PostgreSQL%20%C2%B7%20Edge%20Functions-111111)
+![Accessibilité](https://img.shields.io/badge/accessibilit%C3%A9-WCAG%202.1%20AA-111111)
 
-**Application :** https://maxencegayet.github.io/closer/
+[**Ouvrir l'application**](https://maxencegayet.github.io/closer/) · [Connecteur Claude](https://maxencegayet.github.io/closer/claude.html) · [Historique des versions](CHANGELOG.md) · [Architecture](docs/ARCHITECTURE.md) · [Sécurité](SECURITY.md)
 
-## Pourquoi ce projet
+</div>
 
-Les applications existantes (to-do, agenda, suivi d'habitudes) séparaient ce que je voulais voir au même endroit : mes cours, mon job étudiant, mes habitudes et mes objectifs. J'ai donc défini mon propre outil, centré sur une question : que me reste-t-il à faire aujourd'hui ?
+<table>
+  <tr>
+    <td align="center"><img src="docs/captures/jour-clair.webp" width="250" alt="Écran Jour"><br><sub><b>Jour</b> : ce qui reste aujourd'hui</sub></td>
+    <td align="center"><img src="docs/captures/taches-clair.webp" width="250" alt="Écran Tâches"><br><sub><b>Tâches</b> et devoirs, par période</sub></td>
+    <td align="center"><img src="docs/captures/edt-clair.webp" width="250" alt="Emploi du temps"><br><sub><b>Emploi du temps</b> importé (iCal)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/captures/objectifs-clair.webp" width="250" alt="Objectifs"><br><sub><b>Objectifs</b> reliés aux tâches</sub></td>
+    <td align="center"><img src="docs/captures/brouillon-clair.webp" width="250" alt="Brouillon"><br><sub><b>Brouillon</b> : notes, photos, liens</sub></td>
+    <td align="center"><img src="docs/captures/jour-sombre.webp" width="250" alt="Thème sombre"><br><sub>Thème <b>sombre</b></sub></td>
+  </tr>
+</table>
+
+## En bref
+
+| | |
+|---|---|
+| **Problème** | Cours, job étudiant, habitudes et objectifs étaient éparpillés entre plusieurs applications |
+| **Réponse** | Un seul écran qui répond à une question : *que me reste-t-il à faire aujourd'hui ?* |
+| **Utilisation** | Utilisée par son auteur sur iPhone et sur Mac depuis novembre 2026 |
+| **Technique** | HTML, CSS et JavaScript sans framework ; Supabase (authentification, PostgreSQL avec RLS, 3 fonctions Edge en TypeScript) ; service worker |
+| **Qualité** | Tests automatiques à chaque envoi, dans Chromium et WebKit (Safari) : plus de 400 vérifications de bout en bout, 46 tests des fonctions serveur, accessibilité, poids, vitesse d'ouverture |
+| **Rythme** | Plus de 110 commits depuis le 15 novembre 2026, avec des mises en ligne plusieurs fois par semaine |
+
+## Sommaire
+
+- [Fonctionnalités](#fonctionnalités)
+- [Architecture](#architecture)
+- [Choix techniques](#choix-techniques)
+- [Lancer le projet en local](#lancer-le-projet-en-local)
+- [Données et confidentialité](#données-et-confidentialité)
+- [Démarche](#démarche)
+- [Limites connues](#limites-connues)
+- [Auteur](#auteur)
 
 ## Fonctionnalités
 
-- **Jour** : ce qui reste aujourd'hui (tâches et habitudes), une barre d'avancement et une bande des 7 prochains jours.
-- **Tâches** : un seul onglet pour les tâches et les devoirs (filtre « Devoirs »), sections par période (aujourd'hui, demain, cette semaine, plus tard) repliables, date et catégorie alignées à droite comme sur un relevé, tri par catégorie ou matière, rangement manuel, recherche (titre, note, matière ou catégorie) dès 6 tâches.
-- **Habitudes** : chaque jour, certains jours de la semaine (ex. lundi, mercredi, vendredi) ou un nombre de fois par semaine (ex. 3 séances), avec série en cours, record et bilan des 4 dernières semaines.
-- **Objectifs** : repliables, avec échéance, compte à rebours et une seule liste pour les étapes et les tâches reliées ; les objectifs atteints sont rangés à part.
-- **Bilan de la semaine** : tâches faites (comparées à la semaine précédente), habitudes tenues, retards ; dans les Réglages, et sur le Jour le dimanche.
-- **Brouillon** : notes façon Notes d'iPhone (dossiers, épingles), texte enrichi (gras, italique, surligneurs), liens, photos et fichiers joints (photo insérée au curseur, deux par ligne, légende, recadrer et pivoter, déplacer par appui long, zoom à deux doigts), recherche avec le mot surligné dans la liste et dans la note.
-- **Compte facultatif** : connexion sans mot de passe (code à 6 chiffres reçu par e-mail, « Continuer avec Google » ou « avec Apple » dès que le fournisseur est activé dans Supabase), ou par e-mail et mot de passe ; synchronisation automatique entre téléphone et ordinateur, suppression du compte en un geste.
-- **Sauvegarde** : export et import des données dans un fichier ; avec un compte, copie de secours hebdomadaire côté serveur.
-- **Une remarque ?** : un avis envoyé depuis les Réglages en une ligne (ou par e-mail prérempli).
-- **Mises à jour** : un bandeau « Nouvelle version » apparaît dès qu'une version est mise en ligne.
-- **Installable** : s'ajoute à l'écran d'accueil du téléphone et s'ouvre hors connexion.
-- **Notifications** : rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et récap du soir (ce qui est prévu demain), envoyés par une fonction Supabase (Web Push, sans service tiers).
-- **Emploi du temps** : import du lien iCal (.ics) de l'école, de Google Agenda ou de Calendrier Apple (fonction Supabase `closer-cours`) ; vue « Emploi du temps » sur le Jour, devoir créé depuis un cours, cours modifiés signalés, rappel avant chaque cours. Closer n'exporte plus ses tâches vers un calendrier (retiré le 6 déc. 2026).
-- **Connecteur Claude** : un serveur MCP (fonction Supabase `closer-mcp`) que l'on ajoute dans Claude comme connecteur personnalisé ; on se connecte avec son compte Closer (serveur OAuth 2.1 de Supabase Auth, page `autoriser.html`), puis Claude peut lister, ajouter, cocher ou supprimer tâches, devoirs, habitudes, objectifs et notes, et lire l'emploi du temps. Chaque requête passe par le jeton de l'utilisateur (règles RLS), avec des limites propres au connecteur dans la base (`supabase/connecteur-claude.sql`). Page publique de présentation : [`claude.html`](https://maxencegayet.github.io/closer/claude.html) (3 étapes, exemples de demandes), reprise dans le guide.
-- **Guide d'utilisation** : dans les Réglages, chaque fonction expliquée avec une capture annotée (repères numérotés et légendes) ; courte présentation au premier lancement (4 écrans, qu'on peut passer, terminée par « Par quoi commencer ? » : une tâche, une habitude ou l'emploi du temps en un toucher) et bulles d'aide (une fois sur les boutons clés de chaque écran), seulement si on les active dans le guide. Les captures sont fabriquées depuis l'appli par `guide/fabriquer.py`, à relancer après un changement d'interface.
-- **Apparence** : clair par défaut, sombre ou automatique (comme le téléphone), au choix dans les Réglages.
-- **Univers** : six ambiances de couleurs, chacune avec sa matière (grès, chêne, marbre, albâtre, terre cuite, ardoise), déclinées dans toute l'appli, en clair comme en sombre ; contrastes vérifiés automatiquement.
+### Organisation
+
+- **Jour** : ce qui reste aujourd'hui (tâches et habitudes), une barre d'avancement et une bande des 7 prochains jours ; ajout direct sur le jour touché.
+- **Tâches** : tâches et devoirs dans un même onglet (filtre « Devoirs »), sections par période (aujourd'hui, demain, cette semaine, plus tard), tri par catégorie ou matière, rangement manuel, recherche dès 6 tâches.
+- **Habitudes** : chaque jour, certains jours de la semaine ou un nombre de fois par semaine, avec série en cours, record et bilan des 4 dernières semaines.
+- **Objectifs** : échéance, compte à rebours, étapes et tâches reliées dans une seule liste ; les objectifs atteints sont rangés à part.
+- **Bilan de la semaine** : tâches faites (comparées à la semaine précédente), habitudes tenues, retards.
+- **Emploi du temps** : import du lien iCal de l'école, de Google Agenda ou de Calendrier Apple ; vue dédiée, devoir créé depuis un cours, cours modifiés signalés, rappel avant chaque cours.
+- **Brouillon** : notes façon Notes d'iPhone (dossiers, épingles), texte enrichi, liens, photos (légende, recadrer et pivoter, deux par ligne, déplacer par appui long, zoom à deux doigts), fichiers joints, recherche surlignée.
+
+### Compte et synchronisation
+
+- **Sans compte** : tout reste dans le navigateur de l'appareil.
+- **Compte facultatif** : connexion sans mot de passe (code à 6 chiffres par e-mail, « Continuer avec Google », Apple dès qu'il est activé) ou avec mot de passe ; synchronisation automatique entre téléphone et ordinateur ; suppression du compte en un geste.
+- **Sauvegarde** : export et import dans un fichier ; copie de secours hebdomadaire côté serveur.
+
+### Notifications
+
+- Rappel à l'heure choisie pour une tâche ou une habitude, récap du matin et du soir, rappel avant chaque cours, envoyés en Web Push par une fonction Supabase (sans service tiers).
+
+### Closer dans Claude
+
+- Un **serveur MCP** (`closer-mcp`) s'ajoute dans Claude comme connecteur personnalisé. Après connexion avec son compte Closer (OAuth 2.1), on peut demander à Claude d'ajouter un devoir, de cocher une tâche ou de résumer sa journée. Chaque requête passe par le jeton de l'utilisateur et les règles d'accès de la base. Présentation : [claude.html](https://maxencegayet.github.io/closer/claude.html).
+
+### Confort
+
+- **Installable** sur l'écran d'accueil, ouverture instantanée depuis la copie locale, fonctionnement hors connexion.
+- **Guide d'utilisation** avec captures annotées, présentation au premier lancement, bulles d'aide à la demande.
+- **Apparence** claire, sombre ou automatique, et **six univers** de couleurs et de matières (grès, chêne, marbre, albâtre, terre cuite, ardoise), contrastes vérifiés automatiquement.
+- **Mises à jour** signalées par un bandeau « Nouvelle version » ; **Une remarque ?** pour envoyer un avis depuis l'appli.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Téléphone ou ordinateur<br/>(appli installée)"] --> L[("localStorage<br/>données sur l'appareil")]
+  U --> SW["Service worker<br/>hors ligne, mises à jour"]
+  U -- "compte facultatif" --> SB["Supabase<br/>Auth · PostgreSQL · RLS · Storage"]
+  SB --> PUSH["closer-push<br/>notifications Web Push"]
+  SB --> COURS["closer-cours<br/>lecture iCal"]
+  CRON["pg_cron<br/>chaque minute"] --> PUSH
+  C["Claude"] -- "MCP · OAuth 2.1" --> MCP["closer-mcp"]
+  MCP --> SB
+```
+
+Le détail fichier par fichier, la règle de mise en ligne et les tests sont dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Choix techniques
 
 | Sujet | Choix |
 |---|---|
-| Interface | HTML, CSS et JavaScript, sans framework ni étape de compilation : la page, deux feuilles de style et un fichier JavaScript par domaine (dossier `js/`) |
+| Interface | HTML, CSS et JavaScript, sans framework ni étape de compilation : un fichier JavaScript par domaine (dossier `js/`) |
 | Stockage | `localStorage` sur l'appareil, toujours ; le compte s'y ajoute sans le remplacer |
-| Comptes et synchro | Supabase (projet dédié à Closer) : authentification, base PostgreSQL, règles d'accès par utilisateur (RLS) |
-| Synchronisation | Élément par élément : seuls les éléments modifiés sont envoyés ; les suppressions se propagent ; l'heure de modification est posée par le serveur pour ne pas dépendre de l'horloge des appareils. En cas de conflit sur une note, les deux versions sont gardées ; une modification l'emporte sur une suppression |
-| Erreurs | Gardées sur l'appareil (20 dernières) et jointes au message « Donner mon avis » ; remontées anonymement (message nettoyé, désactivable) pour repérer un bug avant qu'il soit signalé ; alerte si la mémoire de l'appareil est pleine |
-| Hors ligne | Manifeste + service worker (réseau d'abord, cache en secours) |
-| Qualité | Tests automatiques à chaque envoi sur GitHub : l'appli dans Chromium et dans WebKit, le moteur de Safari (Playwright), la fusion de la synchro cas par cas, et la fonction de notifications avec un faux Supabase (Deno) ; puis contrôles de qualité : relecture du JavaScript (ESLint), accessibilité (axe-core, WCAG 2.1 AA), budgets de poids, vitesse et stabilité à l'ouverture, fiche des Réglages qui glisse sans être redessinée (`tests/fluidite.py`), liens des feuilles de style |
-| Accessibilité | Pensée d'abord pour le téléphone, utilisable au clavier, respecte « réduire les animations » |
+| Comptes | Supabase : authentification, base PostgreSQL, règles d'accès par utilisateur (RLS) |
+| Synchronisation | Élément par élément : seuls les éléments modifiés partent ; les suppressions se propagent ; l'heure de modification est posée par le serveur. Conflit sur une note : les deux versions sont gardées |
+| Erreurs | Gardées sur l'appareil et remontées anonymement (message nettoyé, désactivable) pour repérer un bug avant qu'il soit signalé |
+| Hors ligne | Manifeste et service worker : ouverture depuis la copie locale, réseau ensuite |
+| Qualité | Playwright (Chromium et WebKit), Deno pour les fonctions serveur, ESLint, axe-core (WCAG 2.1 AA), budgets de poids et de vitesse, GitHub Actions |
+| Sécurité | Politique de sécurité du contenu stricte, aucun code chargé depuis un site externe, limites côté serveur : voir [SECURITY.md](SECURITY.md) |
 
-## Structure
+## Lancer le projet en local
 
-| Fichier | Rôle |
-|---|---|
-| `index.html` | La page, sa politique de sécurité et le numéro de version (`<meta name="closer-version">`, lu par `js/tete.js` dans `APPV`) |
-| `css/closer.css` | Styles, thème clair et sombre (couleurs regroupées en variables), règles d'usage des univers |
-| `css/univers.css`, `js/univers.js`, `matieres/` | Couleurs et matières des univers : **fabriqués** par `outils/univers.py`, ne pas modifier à la main |
-| `outils/univers.py` | Fabrique les univers et contrôle les contrastes (`--verifier` : vérifie qu'ils sont à jour) |
-| `js/base.js` | Constantes, état, outils, journal des erreurs, stockage local, lignes de liste |
-| `js/vues.js` | Écrans Jour, Tâches, Objectifs, habitudes |
-| `js/brouillon.js` | Brouillon : liste, recherche surlignée, éditeur |
-| `js/liens.js`, `js/photo-edit.js`, `js/photo-zoom.js` | Brouillon : liens dans les notes ; photos (légende, recadrer et pivoter, déplacer, deux par ligne) ; plein écran avec zoom à deux doigts |
-| `js/fiche.js` | Fiche d'ajout et de modification |
-| `js/actions.js` | Rendu, navigation, actions au toucher |
-| `js/sync.js` | Mises à jour, compte et synchronisation Supabase |
-| `js/cours.js`, `js/cours-suivi.js` | Emploi du temps importé (iCal) ; cours modifiés, fiche d'un cours, rappel avant chaque cours |
-| `js/reglages.js` | Réglages (connexion, « Une remarque ? », quoi de neuf) et statistiques |
-| `js/claude.js` | Réglages › Claude : ajouter le connecteur, accès donnés, « Retirer l'accès » |
-| `js/guide.js`, `guide/` | Guide d'utilisation, présentation du premier lancement, bulles d'aide ; captures fabriquées par `guide/fabriquer.py` |
-| `js/demarrage.js` | Geste de fermeture des fiches et lancement (chargé en dernier) |
-| `js/tete.js` | Lu avant tout le reste : thème et univers posés sans clignotement, numéro de version |
-| `claude.html`, `js/claude-page.js` | Page publique du connecteur Claude |
-| `autoriser.html`, `js/autoriser.js` | Page d'autorisation OAuth du connecteur Claude (chargée seule) |
-| `apercu.png`, `apercu/fabriquer.py` | Image d'aperçu affichée quand on partage le lien |
-| `sw.js` | Mode hors ligne (dont les matières, liste tenue à jour par `outils/univers.py`), mises à jour, notifications |
-| `splash/` | Écrans de lancement iPhone, un par taille d'écran, fabriqués par `splash/fabriquer.py` |
-| `supabase/closer.sql` | Tables, règles d'accès, suppression de compte et statistiques (à exécuter une fois dans Supabase) |
-| `supabase/erreurs.sql` | Table des erreurs remontées (anonymes, gardées 90 jours) et requête pour les lire |
-| `supabase/notifications.sql`, `notifications-cron.sql` | Abonnements aux notifications ; appel de `closer-push` chaque minute (pg_cron) |
-| `supabase/photos.sql` | Stockage privé des photos et fichiers du Brouillon (un dossier par compte) |
-| `supabase/emploi-du-temps.sql` | Cours des 15 prochains jours gardés côté serveur, pour les rappels et les changements |
-| `supabase/securite.sql`, `fonctions-internes.sql` | Limites de taille et de débit, plafond d'éléments, fonctions internes non appelables |
-| `supabase/connecteur-claude.sql` | Règles et limites du connecteur Claude |
-| `supabase/archive.sql`, `restauration.sql` | Copie de secours hebdomadaire (4 dernières gardées) et remise d'éléments depuis cette copie |
-| `supabase/remarques.sql`, `activation.sql`, `point-du-dimanche.sql` | Remarques envoyées depuis l'appli, mesure anonyme de l'activation, requête du point hebdomadaire |
-| `supabase/functions/closer-push/` | Rappels, récaps du matin et du soir, rappels de cours (Web Push) |
-| `supabase/functions/closer-mcp/` | Serveur MCP du connecteur Claude |
-| `supabase/functions/closer-cours/` | Lit un emploi du temps iCal (.ics) pour l'appli et pour les rappels de cours |
-| `supabase/emails/` | Les 4 e-mails de connexion (à coller dans Supabase › Authentication › Emails) |
-| `tests/smoke.py` | Tests de fumée, avec un faux Supabase (aucun réseau nécessaire) ; `ENGINE=webkit` pour le moteur de Safari |
-| `tests/qualite.py` | Contrôles de qualité, lancés à la fin de `smoke.py` (ESLint, axe-core, poids, vitesse, univers à jour) ; règles ESLint dans `tests/eslint.config.mjs` |
-| `tests/ouverture.py` | Ouverture depuis la copie locale : contenu complet dès le premier affichage, en moins de 600 ms |
-| `tests/fluidite.py` | La fiche des Réglages glisse sans être redessinée, même si une synchro se termine pendant l'animation |
-| `tests/push/` | Tests des fonctions `closer-push` (notifications) et `closer-cours` (emploi du temps) (faux Supabase, faux service de notifications, horloge réglable) |
-| `.github/workflows/tests.yml` | Lance les tests à chaque envoi sur GitHub (onglet Actions) |
-
-À chaque mise en ligne : changer `<meta name="closer-version">` dans `index.html` et `VERSION` dans `sw.js` (les deux identiques, vérifié par `tests/qualite.py`). Closer s'ouvre depuis la copie gardée sur l'appareil : sans ce changement, la nouvelle version n'arriverait jamais.
-
-## Tests
-
+```bash
+git clone https://github.com/maxencegayet/closer.git
+cd closer
+python3 -m http.server 8766    # puis ouvrir http://localhost:8766
 ```
-python3 -m http.server 8766 &
-python3 tests/smoke.py
-ENGINE=webkit python3 tests/smoke.py          # moteur de Safari (python -m playwright install webkit)
-python3 tests/ouverture.py
-python3 tests/fluidite.py
+
+Sans compte, l'appli fonctionne entièrement en local. Pour les comptes, exécuter les scripts de `supabase/` dans un projet Supabase et déployer les fonctions de `supabase/functions/` (ordre et détails dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+
+Tests :
+
+```bash
+pip install playwright && python3 -m playwright install chromium webkit
+python3 tests/smoke.py                      # Chromium
+ENGINE=webkit python3 tests/smoke.py        # moteur de Safari
 deno test --no-check --import-map=tests/push/import_map.json --allow-env tests/push/
 ```
-
-Vérifie notamment : fonctionnement sans compte, conflit de synchronisation sur une note, onglet Tâches avec le filtre Devoirs, recherche surlignée, mode sombre, création de compte (mot de passe trop faible refusé), envoi des éléments locaux à la première connexion, récupération sur un second appareil, propagation d'un ajout et d'une suppression, déconnexion sans perte de données, statistiques désactivables, suppression du compte, bandeau de nouvelle version ; fusion de la synchro cas par cas (modifié ici, ailleurs, des deux côtés, supprimé d'un côté, plus de 500 lignes, envoi en échec) ; rappels de tâches et d'habitudes, récap du matin, fuseau horaire, appareil désabonné.
 
 ## Données et confidentialité
 
@@ -112,7 +141,7 @@ Vérifie notamment : fonctionnement sans compte, conflit de synchronisation sur 
 
 ## Démarche
 
-J'ai conçu ce projet en dirigeant un assistant IA (Claude, d'Anthropic) : j'ai défini le besoin, les fonctionnalités et la direction visuelle, testé chaque version sur mon usage réel, puis fait corriger et évoluer l'application par itérations (critique d'ergonomie, refonte de la navigation, sauvegarde, comptes et synchronisation). Le code a été généré par l'IA sous ma direction.
+J'ai conçu ce projet en dirigeant un assistant IA (Claude, d'Anthropic) : j'ai défini le besoin, les fonctionnalités et la direction visuelle, testé chaque version sur mon usage réel, puis fait corriger et évoluer l'application par itérations (critique d'ergonomie, refonte de la navigation, sauvegarde, comptes et synchronisation, notifications, emploi du temps, connecteur Claude). Le code a été généré par l'IA sous ma direction.
 
 ## Limites connues
 
@@ -120,15 +149,8 @@ J'ai conçu ce projet en dirigeant un assistant IA (Claude, d'Anthropic) : j'ai 
 - Les fichiers JavaScript partagent des variables globales (pas de modules) : simple à lire et sans outil, au prix d'un ordre de chargement à respecter.
 - Les notifications demandent un compte et, sur iPhone, Closer ajouté à l'écran d'accueil (iOS 16.4 ou plus).
 
-## Sécurité
+## Auteur
 
-| Où | Protection |
-|---|---|
-| Page | Politique de sécurité du contenu (`index.html`) : scripts de l'appli seulement (aucun script en ligne, aucun `eval`), échanges réseau limités à Closer et à son Supabase, aucun objet ni cadre |
-| Code tiers | Bibliothèque Supabase hébergée dans `vendor/` (copie figée, fabriquée par `outils/supabase-js.sh`, empreinte SHA-256 vérifiée par les tests) : rien n'est chargé depuis un site externe |
-| Données | Règles d'accès Supabase (chacun ne lit et ne modifie que ses propres éléments, photos et appareils) ; tailles maximales et plafond de 20 000 éléments par compte (`supabase/securite.sql`) |
-| Texte enrichi | Les notes sont reconstruites balise par balise avant affichage (liste blanche) ; liens limités à http/https |
-| Import | Chaque élément d'une sauvegarde est contrôlé (identifiant, type connu, taille, profondeur, clés piégées) ; les éléments douteux sont écartés |
-| Notifications | La fonction `closer-push` n'envoie les rappels que sur appel de pg_cron avec une clé secrète ; l'essai n'est possible que pour un appareil du compte connecté |
-| Anonyme | Statistiques et erreurs anonymes à débit limité côté serveur |
-| Contrôles | `tests/qualite.py` vérifie à chaque envoi : politique en place et respectée sur tous les écrans, envoi vers un site tiers bloqué, aucun code externe, empreinte de `vendor/` |
+**Maxence Gayet** · étudiant en BBA à emlyon business school · [github.com/maxencegayet](https://github.com/maxencegayet)
+
+Le code est publié pour consultation ; aucune licence n'est accordée pour l'instant (tous droits réservés).
