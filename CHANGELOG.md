@@ -6,6 +6,8 @@ Les numéros de version suivent la date de mise en ligne (`AAAA-MM-JJ.n`). Le d�
 
 ## Décembre 2026
 
+**15 déc.** · Finitions visuelles : plus aucun texte sous 12 px, ombres qui s'adaptent au mode sombre, pastilles du guide aux couleurs de l'univers, confirmation sans rebond.
+
 **14 déc.** · Ajout depuis le Jour : une heure tapée seule garde le jour touché ; un brouillon de tâche repris est placé sur ce jour.
 
 **12 déc.**
